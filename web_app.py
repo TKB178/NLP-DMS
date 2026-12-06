@@ -18,7 +18,6 @@ import asyncio
 import json
 import mimetypes
 import os
-import re
 import threading
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -27,9 +26,10 @@ from pathlib import Path
 
 import tornado.web
 
+from dms import results
 from dms.bert_ner import MODEL_DIR as BERT_DIR
 from dms.extract import IMAGE_EXTS, SUPPORTED_EXTS, ocr_engine, tesseract_cmd
-from dms.fields import amount, receipt_fields
+from dms.fields import amount, receipt_fields, typed_amount
 from dms.highlight import COLOURS
 from dms.ner import LABELS, Entity, extract_entities, guess_label, normalise
 from dms.pipeline import DEFAULT_DB, DMS, NER_MODES
@@ -38,7 +38,6 @@ ROOT = Path(__file__).resolve().parent
 WEB = ROOT / "web"
 UPLOADS = ROOT / "data" / "uploads"
 SAMPLES = ROOT / "data" / "samples"
-RESULTS = ROOT / "results"
 
 # Windows can map .js to text/plain in the registry; browsers then refuse to run the page's script.
 mimetypes.add_type("text/javascript", ".js")
@@ -48,11 +47,6 @@ NER_MODE_NAMES = {"hybrid": "Hybrid (rules + spaCy)", "rules": "Rules only", "mo
 OCR_NAMES = {"tesseract": "Tesseract", "easyocr": "EasyOCR"}
 KEY_FIELDS = ["company", "date", "total", "location"]
 ORBIT_SIZE = 9  # entities drawn around the query in the similarity orbit
-
-VARIANT_NAMES = {"rules": "Rules", "model": "spaCy model", "hybrid": "Hybrid", "distilbert": "DistilBERT"}
-RUN_SOURCES = {"gold": "Gold text (no OCR)", "tesseract": "Tesseract OCR", "easyocr": "EasyOCR",
-               "baseline": "Baseline, gold text"}
-
 
 # ---- the DMS, used from one worker thread ------------------------------------
 # OCR, NER and embeddings are slow and the SQLite connection is shared, so every call
@@ -222,15 +216,6 @@ def search_json(query: str, label: str | None) -> dict:
     }
 
 
-def typed_amount(value: str) -> float | None:
-    """A total as a person types it: '302.10', 'RM 1,302.1', '302' -> a number; anything else -> None."""
-    plain = re.sub(r"(?i)rm|,|\s", "", value)
-    try:
-        return round(float(plain), 2) if plain else None
-    except ValueError:
-        return amount(value)
-
-
 def save_fields(doc_id: int, new: dict) -> dict:
     """Store the user's corrections to a document's key fields (only real changes)."""
     row = dms.store.document(doc_id)
@@ -294,68 +279,13 @@ def original_bytes(doc_id: int) -> tuple[bytes, str]:
 
 # ---- evaluation results ---------------------------------------------------------
 
-def eval_runs() -> list[str]:
-    return sorted(p.stem.removeprefix("metrics_") for p in RESULTS.glob("metrics_*.json"))
-
-
-def run_title(name: str) -> str:
-    """'tesseract_test' -> 'Tesseract OCR · test split · 188 receipts' (as in app.py)."""
-    prefix = []
-    if name.startswith("distilbert_"):
-        prefix, name_rest = ["DistilBERT vs rules"], name.removeprefix("distilbert_")
-    else:
-        name_rest = name
-    source, _, split = name_rest.partition("_")
-    parts = prefix + [RUN_SOURCES.get(source, source)]
-    if split.startswith(("dev", "test")):
-        parts.append(f"{split.split('_')[0]} split")
-    if name.endswith("_merchants"):
-        parts.append("merchant names corrected")
-    summary = RESULTS / f"summary_{name}.md"
-    if summary.exists():
-        count = re.search(r"(\d+) receipts", summary.read_text(encoding="utf-8").splitlines()[0])
-        if count:
-            parts.append(f"{count.group(1)} receipts")
-    return " · ".join(parts)
-
-
 def eval_json(run_name: str) -> dict:
-    if run_name not in eval_runs():
+    if run_name not in results.runs():
         raise tornado.web.HTTPError(404, reason="No such evaluation run")
-    data = json.loads((RESULTS / f"metrics_{run_name}.json").read_text(encoding="utf-8"))
-    variants = {k: v for k, v in data.items()
-                if isinstance(v, dict) and any(isinstance(x, dict) and "f1" in x for x in v.values())}
-    if not variants:  # a single-variant file
-        variants = {"model": data}
-    fields, overall = [], []
-    for key, values in variants.items():
-        name = VARIANT_NAMES.get(key, key.replace("_", " ").title())
-        for field, m in values.items():
-            if isinstance(m, dict) and "f1" in m:
-                fields.append({"variant": name, "key": key, "field": field, "precision": m["precision"],
-                               "recall": m["recall"], "f1": m["f1"], "labelled": m.get("labelled"),
-                               "predicted": m.get("predicted"), "correct": m.get("correct")})
-        overall.append({"variant": name, "key": key,
-                        "macro_f1": values.get("macro_f1", values.get("macro_f1_company_date_total")),
-                        "ms_per_receipt": values.get("ms_per_receipt"),
-                        "company_near_match_recall": values.get("company_near_match_recall")})
-
-    import csv
-
-    errors: dict[str, list[dict]] = {}
-    shared = RESULTS / f"errors_{run_name}.csv"
-    if shared.exists():  # scripts/evaluate_distilbert.py: one file with a variant column
-        with shared.open(encoding="utf-8", newline="") as f:
-            for row in csv.DictReader(f):
-                errors.setdefault(row.pop("variant"), []).append(row)
-    else:  # scripts/evaluate.py: one file per variant
-        for key in variants:
-            path = RESULTS / f"errors_{run_name}_{key}.csv"
-            if path.exists():
-                with path.open(encoding="utf-8", newline="") as f:
-                    errors[key] = list(csv.DictReader(f))
-    return {"run": run_name, "title": run_title(run_name), "is_bert": run_name.startswith("distilbert_"),
-            "fields": fields, "overall": overall, "errors": errors}
+    fields, overall = results.metrics(run_name)
+    return {"run": run_name, "title": results.run_title(run_name), "is_bert": results.is_bert_run(run_name),
+            "fields": fields, "overall": overall,
+            "errors": results.errors(run_name, [o["key"] for o in overall])}
 
 
 # ---- HTTP handlers ---------------------------------------------------------------
@@ -486,9 +416,9 @@ class RerunHandler(Api):
 
 class EvalListHandler(Api):
     async def get(self):
-        runs = eval_runs()
+        runs = results.runs()
         default = "tesseract_test" if "tesseract_test" in runs else (runs[0] if runs else None)
-        self.write_json({"runs": [{"name": r, "title": run_title(r)} for r in runs], "default": default})
+        self.write_json({"runs": [{"name": r, "title": results.run_title(r)} for r in runs], "default": default})
 
 
 class EvalHandler(Api):

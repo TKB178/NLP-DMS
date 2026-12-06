@@ -8,13 +8,6 @@
       "port": 8501
     },
     {
-      "name": "dms-ui-alt",
-      "runtimeExecutable": ".venv\\Scripts\\python.exe",
-      "runtimeArgs": ["-W", "ignore", "-m", "streamlit", "run", "app.py", "--server.headless", "true", "--server.port", "8502"],
-      "port": 8502,
-      "autoPort": false
-    },
-    {
       "name": "thermal",
       "runtimeExecutable": ".venv\\Scripts\\python.exe",
       "runtimeArgs": ["-W", "ignore", "web_app.py", "--port", "8600"],

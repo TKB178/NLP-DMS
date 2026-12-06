@@ -388,7 +388,7 @@ enough to beat rules written for this domain.
 ```
 app.py                   Streamlit UI
 web_app.py, web/         Thermal, the second (web) UI: JSON API + HTML/CSS/JS page
-dms/                     the system (extract, ner, postcodes, fields, merchants, bert_ner, store, similar, pipeline, highlight, cli)
+dms/                     the system (extract, ner, postcodes, fields, merchants, bert_ner, store, similar, pipeline, highlight, results, cli)
 scripts/make_samples.py  generates fictional sample receipts into data/samples/
 scripts/build_merchants.py  builds data/merchants.txt (known merchants) from SROIE dev labels
 scripts/build_postcodes.py  builds data/postcodes.csv (postcode -> town) from SROIE dev labels

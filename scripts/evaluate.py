@@ -7,8 +7,8 @@ the labels in data/sroie/data/key/*.json:
   location               a LOC entity found appears in the labelled address
 
 Three NER variants are compared: rules only, spaCy model only, hybrid (both).
-Two text sources: "gold" = the dataset's own OCR text (isolates NER quality),
-"easyocr" = our OCR on the images (the real end-to-end pipeline).
+Text sources: "gold" = the dataset's own OCR text (isolates NER quality), or
+"tesseract" / "easyocr" = our OCR on the images (the real end-to-end pipeline).
 
 --merchants also corrects company names against the known-merchant list
 (dms/merchants.py). The list holds dev-split labels only: on the test split it is
@@ -19,8 +19,9 @@ Usage:
   python scripts/evaluate.py                          # gold text, dev split
   python scripts/evaluate.py --ocr easyocr --limit 100
   python scripts/evaluate.py --split test --ocr tesseract --merchants
-Writes results/summary_<ocr>.md, results/metrics_<ocr>.json, results/errors_<ocr>_<variant>.csv
-(with "_merchants" added to <ocr> when --merchants is on)
+Writes results/summary_<run>.md, results/metrics_<run>.json and results/errors_<run>_<variant>.csv,
+where <run> is <ocr>_<split>, plus _<limit> with --limit and _merchants with --merchants
+(e.g. tesseract_test_merchants).
 """
 
 from __future__ import annotations

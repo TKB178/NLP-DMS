@@ -5,17 +5,16 @@ Run:  .venv\\Scripts\\python -m streamlit run app.py
 
 from __future__ import annotations
 
-import json
-import re
 from pathlib import Path
 
 import altair as alt
 import pandas as pd
 import streamlit as st
 
+from dms import results
 from dms.bert_ner import MODEL_DIR as BERT_DIR
 from dms.extract import IMAGE_EXTS, SUPPORTED_EXTS, ocr_engine, tesseract_cmd
-from dms.fields import amount, receipt_fields
+from dms.fields import amount, receipt_fields, typed_amount
 from dms.highlight import COLOURS, MATCH_STYLE, highlight_html
 from dms.ner import LABELS
 from dms.pipeline import DMS
@@ -23,7 +22,6 @@ from dms.pipeline import DMS
 ROOT = Path(__file__).resolve().parent
 UPLOADS = ROOT / "data" / "uploads"
 SAMPLES = ROOT / "data" / "samples"
-RESULTS = ROOT / "results"
 
 NER_MODE_NAMES = {"hybrid": "Hybrid (rules + spaCy)", "rules": "Rules only", "model": "spaCy model only"}
 OCR_NAMES = {"tesseract": "Tesseract", "easyocr": "EasyOCR"}
@@ -216,15 +214,6 @@ with st.sidebar:
         ),
         unsafe_allow_html=True,
     )
-
-
-def typed_amount(value: str) -> float | None:
-    """A total as a person types it: '302.10', 'RM 1,302.1', '302' -> a number; anything else -> None."""
-    plain = re.sub(r"(?i)rm|,|\s", "", value)
-    try:
-        return round(float(plain), 2) if plain else None
-    except ValueError:
-        return amount(value)
 
 
 def save_corrections(doc_id: int, auto: dict, boxes: dict[str, str], error_key: str) -> None:
@@ -488,61 +477,24 @@ with browse_tab:
 
 
 # ---- evaluation ---------------------------------------------------------------
-VARIANT_NAMES = {"rules": "Rules", "model": "spaCy model", "hybrid": "Hybrid", "distilbert": "DistilBERT"}
 # Validated categorical slots 1–3 (blue, orange, aqua), fixed per variant so colours never move.
 VARIANT_COLOURS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
 
 
-RUN_SOURCES = {"gold": "Gold text (no OCR)", "tesseract": "Tesseract OCR", "easyocr": "EasyOCR",
-               "baseline": "Baseline, gold text"}
-
-
-def run_title(name: str) -> str:
-    """'tesseract_test' -> 'Tesseract OCR · test split · 188 receipts'.
-    'distilbert_gold_test' -> 'DistilBERT vs rules · Gold text (no OCR) · test split · 188 receipts'."""
-    prefix = []
-    if name.startswith("distilbert_"):
-        prefix, name_rest = ["DistilBERT vs rules"], name.removeprefix("distilbert_")
-    else:
-        name_rest = name
-    source, _, split = name_rest.partition("_")
-    parts = prefix + [RUN_SOURCES.get(source, source)]
-    if split.startswith(("dev", "test")):
-        parts.append(f"{split.split('_')[0]} split")
-    if name.endswith("_merchants"):
-        parts.append("merchant names corrected")
-    summary = RESULTS / f"summary_{name}.md"
-    if summary.exists():
-        count = re.search(r"(\d+) receipts", summary.read_text(encoding="utf-8").splitlines()[0])
-        if count:
-            parts.append(f"{count.group(1)} receipts")
-    return " · ".join(parts)
-
-
-def metric_rows(data: dict) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(one row per variant and field, one row per variant) from a metrics_*.json file."""
-    variants = {k: v for k, v in data.items()
-                if isinstance(v, dict) and any(isinstance(x, dict) and "f1" in x for x in v.values())}
-    if not variants:  # a single-variant file
-        variants = {"model": data}
-    fields, overall = [], []
-    for variant, values in variants.items():
-        name = VARIANT_NAMES.get(variant, variant.replace("_", " ").title())
-        for field, m in values.items():
-            if isinstance(m, dict) and "f1" in m:
-                fields.append({"Variant": name, "Field": field, "Precision": m["precision"],
-                               "Recall": m["recall"], "F1": m["f1"], "Labelled": m.get("labelled"),
-                               "Predicted": m.get("predicted"), "Correct": m.get("correct")})
-        # scripts/evaluate_distilbert.py averages company, date and total only
-        macro = values.get("macro_f1", values.get("macro_f1_company_date_total"))
-        overall.append({"Variant": name, "key": variant, "Macro F1": macro,
-                        "ms / receipt": values.get("ms_per_receipt"),
-                        "Company near-match recall": values.get("company_near_match_recall")})
-    return pd.DataFrame(fields), pd.DataFrame(overall)
+def metric_rows(name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(one row per variant and field, one row per variant) of an evaluation run, as tables."""
+    fields, overall = results.metrics(name)
+    by_field = pd.DataFrame(fields, columns=["variant", "key", "field", "precision", "recall", "f1",
+                                             "labelled", "predicted", "correct"]).drop(columns="key")
+    by_field.columns = ["Variant", "Field", "Precision", "Recall", "F1", "Labelled", "Predicted", "Correct"]
+    overall = pd.DataFrame(overall, columns=["variant", "key", "macro_f1", "ms_per_receipt",
+                                             "company_near_match_recall"])
+    overall.columns = ["Variant", "key", "Macro F1", "ms / receipt", "Company near-match recall"]
+    return by_field, overall
 
 
 with eval_tab:
-    runs = sorted(p.stem.removeprefix("metrics_") for p in RESULTS.glob("metrics_*.json"))
+    runs = results.runs()
     if not runs:
         st.info("No evaluation results yet. Run `python scripts/evaluate.py` first.")
     else:
@@ -550,9 +502,9 @@ with eval_tab:
                    "scored against the labelled answers. Produced by scripts/evaluate.py "
                    "and scripts/evaluate_distilbert.py.")
         default = runs.index("tesseract_test") if "tesseract_test" in runs else 0
-        run = st.selectbox("Evaluation run", runs, index=default, format_func=run_title)
-        by_field, overall = metric_rows(json.loads((RESULTS / f"metrics_{run}.json").read_text(encoding="utf-8")))
-        is_bert_run = run.startswith("distilbert_")
+        run = st.selectbox("Evaluation run", runs, index=default, format_func=results.run_title)
+        by_field, overall = metric_rows(run)
+        is_bert_run = results.is_bert_run(run)
         if is_bert_run:
             st.caption("Produced by scripts/evaluate_distilbert.py. Macro F1 here averages company, date and "
                        "total only: DistilBERT predicts the full address, the rules a town (location), "
@@ -590,22 +542,14 @@ with eval_tab:
                                         for c in ("Precision", "Recall", "F1")})
 
         st.markdown("**Error explorer**")
-        # evaluate.py writes one errors file per variant; evaluate_distilbert.py one file with a variant column
-        shared_errors = RESULTS / f"errors_{run}.csv"
-        if shared_errors.exists():
-            all_errors = pd.read_csv(shared_errors, dtype=str).fillna("")
-            variants = [k for k in overall["key"] if k in set(all_errors["variant"])]
-        else:
-            variants = [k for k in overall["key"] if (RESULTS / f"errors_{run}_{k}.csv").exists()]
+        all_errors = results.errors(run, list(overall["key"]))
+        variants = [k for k in overall["key"] if all_errors.get(k)]
         if not variants:
             st.caption("No error file for this run.")
         else:
             v1, v2 = st.columns(2)
-            variant = v1.selectbox("Variant", variants, format_func=lambda k: VARIANT_NAMES.get(k, k))
-            if shared_errors.exists():
-                errors = all_errors[all_errors["variant"] == variant].drop(columns="variant")
-            else:
-                errors = pd.read_csv(RESULTS / f"errors_{run}_{variant}.csv", dtype=str).fillna("")
+            variant = v1.selectbox("Variant", variants, format_func=results.variant_name)
+            errors = pd.DataFrame(all_errors[variant]).fillna("")
             field = v2.selectbox("Field", ["All", *sorted(errors["field"].unique())])
             if field != "All":
                 errors = errors[errors["field"] == field]

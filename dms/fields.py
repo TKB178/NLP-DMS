@@ -47,6 +47,15 @@ def amount(text: str) -> float | None:
     return float(f"{whole or 0}.{cents}")
 
 
+def typed_amount(value: str) -> float | None:
+    """A total as a person types it: '302.10', 'RM 1,302.1', '302' -> a number; anything else -> None."""
+    plain = re.sub(r"(?i)rm|,|\s", "", value)
+    try:
+        return round(float(plain), 2) if plain else None
+    except ValueError:
+        return amount(value)
+
+
 def line_of(text: str, ent: Entity) -> str:
     start = text.rfind("\n", 0, ent.start) + 1
     end = text.find("\n", ent.end)

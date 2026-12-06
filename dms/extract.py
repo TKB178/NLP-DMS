@@ -23,10 +23,6 @@ SUPPORTED_EXTS = IMAGE_EXTS | {".pdf", ".txt"}
 TESSERACT_PATHS = [r"C:\Program Files\Tesseract-OCR\tesseract.exe", "/usr/bin/tesseract"]
 
 
-def extract_text(path: str | Path, engine: str | None = None) -> str:
-    return extract(path, engine)[0]
-
-
 def extract(path: str | Path, engine: str | None = None) -> tuple[str, str]:
     """A file's text, and how it was read, e.g. "OCR (tesseract)" or "PDF text layer"."""
     path = Path(path)
