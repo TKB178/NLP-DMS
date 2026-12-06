@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Large datasets and trained models (too big for git)
+data/
+data.zip
+models/
+
+# Secrets and local settings
+.env
+.streamlit/secrets.toml
+.claude/settings.local.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

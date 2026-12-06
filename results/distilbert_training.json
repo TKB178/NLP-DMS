@@ -1,0 +1,77 @@
+{
+  "base_model": "distilbert-base-uncased",
+  "labels": [
+    "O",
+    "B-COMPANY",
+    "I-COMPANY",
+    "B-DATE",
+    "I-DATE",
+    "B-ADDRESS",
+    "I-ADDRESS",
+    "B-TOTAL",
+    "I-TOTAL"
+  ],
+  "train_receipts": 381,
+  "skipped": 7,
+  "val_receipts": 50,
+  "windows": 551,
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 0.546182991153952,
+      "val": {
+        "company": 0.78,
+        "date": 0.54,
+        "total": 0.0,
+        "address": 0.96,
+        "mean": 0.5700000000000001
+      },
+      "minutes": 15.056130516529084
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0624291832032411,
+      "val": {
+        "company": 0.82,
+        "date": 0.92,
+        "total": 0.38,
+        "address": 1.0,
+        "mean": 0.78
+      },
+      "minutes": 35.095795035362244
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.03261436076591844,
+      "val": {
+        "company": 0.86,
+        "date": 0.92,
+        "total": 0.84,
+        "address": 0.96,
+        "mean": 0.895
+      },
+      "minutes": 52.485911798477176
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.022726082823414734,
+      "val": {
+        "company": 0.88,
+        "date": 0.92,
+        "total": 0.82,
+        "address": 0.98,
+        "mean": 0.9
+      },
+      "minutes": 65.59789245525995
+    }
+  ],
+  "args": {
+    "epochs": "4",
+    "batch_size": "8",
+    "lr": "5e-05",
+    "limit": "None",
+    "threads": "1",
+    "out": "C:\\Users\\Lenono\\NaturalLanguageProcessingV1\\models\\distilbert-sroie"
+  },
+  "best_epoch": 4
+}

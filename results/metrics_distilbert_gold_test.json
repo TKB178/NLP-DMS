@@ -1,0 +1,76 @@
+{
+  "rules": {
+    "company": {
+      "precision": 0.9361702127659575,
+      "recall": 0.9361702127659575,
+      "f1": 0.9361702127659575,
+      "labelled": 188,
+      "predicted": 188,
+      "correct": 176
+    },
+    "date": {
+      "precision": 0.9946808510638298,
+      "recall": 0.9946808510638298,
+      "f1": 0.9946808510638298,
+      "labelled": 188,
+      "predicted": 188,
+      "correct": 187
+    },
+    "total": {
+      "precision": 0.9680851063829787,
+      "recall": 0.9680851063829787,
+      "f1": 0.9680851063829787,
+      "labelled": 188,
+      "predicted": 188,
+      "correct": 182
+    },
+    "location": {
+      "precision": 1.0,
+      "recall": 0.7712765957446809,
+      "f1": 0.8708708708708708,
+      "labelled": 188,
+      "predicted": 145,
+      "correct": 145
+    },
+    "macro_f1_company_date_total": 0.9663120567375887,
+    "company_near_match_recall": 0.9521276595744681,
+    "ms_per_receipt": 1.1996968124220346
+  },
+  "distilbert": {
+    "company": {
+      "precision": 0.8763440860215054,
+      "recall": 0.8670212765957447,
+      "f1": 0.8716577540106952,
+      "labelled": 188,
+      "predicted": 186,
+      "correct": 163
+    },
+    "date": {
+      "precision": 0.9888888888888889,
+      "recall": 0.9468085106382979,
+      "f1": 0.9673913043478262,
+      "labelled": 188,
+      "predicted": 180,
+      "correct": 178
+    },
+    "total": {
+      "precision": 0.9078947368421053,
+      "recall": 0.7340425531914894,
+      "f1": 0.8117647058823529,
+      "labelled": 188,
+      "predicted": 152,
+      "correct": 138
+    },
+    "address": {
+      "precision": 0.9625668449197861,
+      "recall": 0.9574468085106383,
+      "f1": 0.96,
+      "labelled": 188,
+      "predicted": 187,
+      "correct": 180
+    },
+    "macro_f1_company_date_total": 0.8836045880802915,
+    "company_near_match_recall": 0.8882978723404256,
+    "ms_per_receipt": 817.2783329742317
+  }
+}

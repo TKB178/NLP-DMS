@@ -1,0 +1,113 @@
+{
+  "rules": {
+    "company": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 36
+    },
+    "date": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 40
+    },
+    "total": {
+      "precision": 0.925,
+      "recall": 0.925,
+      "f1": 0.925,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 37
+    },
+    "location": {
+      "precision": 1.0,
+      "recall": 0.975,
+      "f1": 0.9873417721518987,
+      "labelled": 40,
+      "predicted": 39,
+      "correct": 39
+    },
+    "macro_f1": 0.9530854430379747,
+    "ms_per_receipt": 1.3714375003473833,
+    "company_near_match_recall": 0.9
+  },
+  "model": {
+    "company": {
+      "precision": 0.15625,
+      "recall": 0.125,
+      "f1": 0.1388888888888889,
+      "labelled": 40,
+      "predicted": 32,
+      "correct": 5
+    },
+    "date": {
+      "precision": 0.4117647058823529,
+      "recall": 0.175,
+      "f1": 0.2456140350877193,
+      "labelled": 40,
+      "predicted": 17,
+      "correct": 7
+    },
+    "total": {
+      "precision": 0.5,
+      "recall": 0.1,
+      "f1": 0.16666666666666669,
+      "labelled": 40,
+      "predicted": 8,
+      "correct": 4
+    },
+    "location": {
+      "precision": 0.037037037037037035,
+      "recall": 0.025,
+      "f1": 0.02985074626865672,
+      "labelled": 40,
+      "predicted": 27,
+      "correct": 1
+    },
+    "macro_f1": 0.1452550842279829,
+    "ms_per_receipt": 206.6765649971785,
+    "company_near_match_recall": 0.15
+  },
+  "hybrid": {
+    "company": {
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 36
+    },
+    "date": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 40
+    },
+    "total": {
+      "precision": 0.925,
+      "recall": 0.925,
+      "f1": 0.925,
+      "labelled": 40,
+      "predicted": 40,
+      "correct": 37
+    },
+    "location": {
+      "precision": 1.0,
+      "recall": 0.975,
+      "f1": 0.9873417721518987,
+      "labelled": 40,
+      "predicted": 39,
+      "correct": 39
+    },
+    "macro_f1": 0.9530854430379747,
+    "ms_per_receipt": 23.722602511406876,
+    "company_near_match_recall": 0.9
+  }
+}

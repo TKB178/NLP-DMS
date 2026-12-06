@@ -1,0 +1,55 @@
+{
+  "settings": {
+    "check_labels": false,
+    "epochs": 4,
+    "batch": 8,
+    "lr": 5e-05,
+    "seed": 42,
+    "threads": 8
+  },
+  "train_receipts": 372,
+  "val_receipts": 66,
+  "label_coverage": {
+    "COMPANY": 0.9946236559139785,
+    "DATE": 0.978494623655914,
+    "TOTAL": 0.9973118279569892
+  },
+  "epochs": [
+    {
+      "epoch": 1,
+      "train_loss": 8.202621730405893,
+      "company": 0.0,
+      "date": 0.0,
+      "total": 0.0,
+      "mean": 0.0,
+      "minutes": 31.91573683420817
+    },
+    {
+      "epoch": 2,
+      "train_loss": 36651.33927825672,
+      "company": 0.0,
+      "date": 0.030303030303030304,
+      "total": 0.0,
+      "mean": 0.010101010101010102,
+      "minutes": 26.971218637625377
+    },
+    {
+      "epoch": 3,
+      "train_loss": 8.030965299748663,
+      "company": 0.0,
+      "date": 0.015151515151515152,
+      "total": 0.0,
+      "mean": 0.005050505050505051,
+      "minutes": 19.90626980861028
+    },
+    {
+      "epoch": 4,
+      "train_loss": 8.011573898258494,
+      "company": 0.0,
+      "date": 0.0,
+      "total": 0.0,
+      "mean": 0.0,
+      "minutes": 15.687443113327026
+    }
+  ]
+}

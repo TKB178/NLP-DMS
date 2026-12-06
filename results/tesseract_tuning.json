@@ -1,0 +1,37 @@
+{
+  "psm6": {
+    "mean_field_accuracy": 0.72,
+    "company": 0.51,
+    "date": 0.81,
+    "total": 0.7070707070707071,
+    "location": 0.85
+  },
+  "psm4": {
+    "mean_field_accuracy": 0.6575,
+    "company": 0.47,
+    "date": 0.68,
+    "total": 0.6464646464646465,
+    "location": 0.83
+  },
+  "psm6_enlarge": {
+    "mean_field_accuracy": 0.7175,
+    "company": 0.49,
+    "date": 0.81,
+    "total": 0.7171717171717171,
+    "location": 0.85
+  },
+  "psm6_otsu": {
+    "mean_field_accuracy": 0.635,
+    "company": 0.38,
+    "date": 0.71,
+    "total": 0.6464646464646465,
+    "location": 0.8
+  },
+  "psm6_adaptive": {
+    "mean_field_accuracy": 0.6666666666666667,
+    "company": 0.48,
+    "date": 0.72,
+    "total": 0.6767676767676768,
+    "location": 0.79
+  }
+}

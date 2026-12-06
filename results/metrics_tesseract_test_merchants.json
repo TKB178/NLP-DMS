@@ -1,0 +1,116 @@
+{
+  "rules": {
+    "company": {
+      "precision": 0.592391304347826,
+      "recall": 0.5797872340425532,
+      "f1": 0.5860215053763441,
+      "labelled": 188,
+      "predicted": 184,
+      "correct": 109
+    },
+    "date": {
+      "precision": 0.888235294117647,
+      "recall": 0.8031914893617021,
+      "f1": 0.8435754189944132,
+      "labelled": 188,
+      "predicted": 170,
+      "correct": 151
+    },
+    "total": {
+      "precision": 0.8486486486486486,
+      "recall": 0.8351063829787234,
+      "f1": 0.8418230563002682,
+      "labelled": 188,
+      "predicted": 185,
+      "correct": 157
+    },
+    "location": {
+      "precision": 0.9832402234636871,
+      "recall": 0.9361702127659575,
+      "f1": 0.9591280653950954,
+      "labelled": 188,
+      "predicted": 179,
+      "correct": 176
+    },
+    "macro_f1": 0.8076370115165302,
+    "ms_per_receipt": 2.595497868048582,
+    "company_near_match_recall": 0.8085106382978723,
+    "company_names_corrected": 20
+  },
+  "model": {
+    "company": {
+      "precision": 0.04216867469879518,
+      "recall": 0.03723404255319149,
+      "f1": 0.03954802259887006,
+      "labelled": 188,
+      "predicted": 166,
+      "correct": 7
+    },
+    "date": {
+      "precision": 0.3283582089552239,
+      "recall": 0.11702127659574468,
+      "f1": 0.17254901960784313,
+      "labelled": 188,
+      "predicted": 67,
+      "correct": 22
+    },
+    "total": {
+      "precision": 0.3076923076923077,
+      "recall": 0.0425531914893617,
+      "f1": 0.07476635514018691,
+      "labelled": 188,
+      "predicted": 26,
+      "correct": 8
+    },
+    "location": {
+      "precision": 0.5774647887323944,
+      "recall": 0.21808510638297873,
+      "f1": 0.31660231660231664,
+      "labelled": 188,
+      "predicted": 71,
+      "correct": 41
+    },
+    "macro_f1": 0.1508664284873042,
+    "ms_per_receipt": 130.07665691498488,
+    "company_near_match_recall": 0.047872340425531915,
+    "company_names_corrected": 4
+  },
+  "hybrid": {
+    "company": {
+      "precision": 0.5828877005347594,
+      "recall": 0.5797872340425532,
+      "f1": 0.5813333333333334,
+      "labelled": 188,
+      "predicted": 187,
+      "correct": 109
+    },
+    "date": {
+      "precision": 0.888235294117647,
+      "recall": 0.8031914893617021,
+      "f1": 0.8435754189944132,
+      "labelled": 188,
+      "predicted": 170,
+      "correct": 151
+    },
+    "total": {
+      "precision": 0.8486486486486486,
+      "recall": 0.8351063829787234,
+      "f1": 0.8418230563002682,
+      "labelled": 188,
+      "predicted": 185,
+      "correct": 157
+    },
+    "location": {
+      "precision": 0.9723756906077348,
+      "recall": 0.9361702127659575,
+      "f1": 0.9539295392953929,
+      "labelled": 188,
+      "predicted": 181,
+      "correct": 176
+    },
+    "macro_f1": 0.8051653369808519,
+    "ms_per_receipt": 58.540995745483706,
+    "company_near_match_recall": 0.8085106382978723,
+    "company_names_corrected": 20
+  }
+}
