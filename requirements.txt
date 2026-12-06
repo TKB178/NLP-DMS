@@ -1,8 +1,13 @@
 # Python 3.12. Versions pinned to a set known to work together on Windows (CPU only).
 # torch 2.4 needs numpy 1.x, which in turn fixes the versions of the other packages below.
 numpy<2
-torch==2.4.0
-torchvision==0.19.0
+torch==2.4.0 ; sys_platform != "linux"
+torchvision==0.19.0 ; sys_platform != "linux"
+# Linux (Streamlit Community Cloud): the CPU-only builds, not the multi-GB CUDA ones,
+# and the spaCy model, which the hosted app cannot download with "spacy download".
+torch @ https://download.pytorch.org/whl/cpu/torch-2.4.0%2Bcpu-cp312-cp312-linux_x86_64.whl ; sys_platform == "linux"
+torchvision @ https://download.pytorch.org/whl/cpu/torchvision-0.19.0%2Bcpu-cp312-cp312-linux_x86_64.whl ; sys_platform == "linux"
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl ; sys_platform == "linux"
 transformers==4.44.0
 sentence-transformers==3.0.1
 spacy>=3.7,<3.9

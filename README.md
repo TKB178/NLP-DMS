@@ -59,6 +59,16 @@ JavaScript in `web/`. It uses the same database as the Streamlit app
 computer only. Fonts come from Google Fonts and fall back to system fonts offline.
 Keyboard: **Ctrl K** or **/** jumps to search, **Esc** closes panels.
 
+### Public hosting (Streamlit Community Cloud)
+
+The Streamlit app deploys from this GitHub repo at [share.streamlit.io](https://share.streamlit.io):
+main file `app.py`, Python 3.12. `packages.txt` installs Tesseract, and the Linux-only lines
+in `requirements.txt` pull the CPU build of torch and the spaCy model. The sample receipts
+in `data/samples/` are committed so **Load sample receipts** works there. The DistilBERT
+comparison stays off (the model is not in git), and uploaded documents are lost when the
+app restarts. `deploy/huggingface/` holds an alternative Docker setup for a Hugging Face
+Space, which needs a PRO account.
+
 ## How it works
 
 ```

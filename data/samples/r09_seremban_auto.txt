@@ -1,0 +1,23 @@
+DESA AUTO PARTS SDN BHD
+(712345-M)
+PT 1234, JALAN RASAH
+70300 SEREMBAN, NEGERI SEMBILAN
+TEL: 06-761 5566
+SST ID: N10-2001-32001111
+----------------------------------------
+TAX INVOICE
+Invoice No: DAP-E-2026-0088
+Date: 18/11/2026  Time: 14:32
+Bill To: Lim Wei Jie
+----------------------------------------
+ITEM                      QTY     AMOUNT
+ENGINE OIL 4L               1     115.00
+OIL FILTER                  1      25.00
+----------------------------------------
+SUBTOTAL                          140.00
+SST 6%                              8.40
+TOTAL                          RM 148.40
+CASH                              150.00
+CHANGE                              1.60
+----------------------------------------
+THANK YOU, PLEASE COME AGAIN
