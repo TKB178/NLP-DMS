@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thermal · Receipt DMS</title>
+  <meta name="description" content="Thermal: search receipts and invoices by named entity, with exact, fuzzy and semantic fallback.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M7 3h18v26l-3-2-3 2-3-2-3 2-3-2-3 2z' fill='%23f6f3ec'/%3E%3Cpath d='M11 10h10M11 14h10M11 18h6' stroke='%23161513' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='10' y='17' width='8' height='3' rx='1' fill='%23ffd84d' opacity='.9'/%3E%3C/svg%3E">
+  <script>
+    // Theme before first paint, so a light-mode viewer never sees a dark flash.
+    try { const t = localStorage.getItem("thermal-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"><span class="glow glow-a"></span><span class="glow glow-b"></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ===== floating island navigation ===== -->
+  <header class="island" id="island">
+    <a class="brand" href="#search" aria-label="Thermal, back to search">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19l-2.33-1.5-2.34 1.5L12 20l-2.33 1.5L7.33 20 5 21.5z"/><path d="M8.5 7.5h7M8.5 11h7M8.5 14.5h4" /></svg>
+      <span class="brand-word">Thermal</span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a class="tab" href="#search" data-view="search">Search</a>
+      <a class="tab" href="#archive" data-view="archive">Archive <span class="tab-count" id="doc-count">0</span></a>
+      <a class="tab" href="#eval" data-view="eval" aria-label="Evaluation"><span class="long">Evaluation</span><span class="short" aria-hidden="true">Eval</span></a>
+    </nav>
+    <div class="island-actions">
+      <button class="icon-btn" id="settings-btn" aria-label="Processing settings" aria-haspopup="dialog" aria-expanded="false" title="Processing settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="Switch light or dark theme" title="Light / dark">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/></svg>
+      </button>
+      <button class="cta cta-small" id="add-btn">
+        <span>Add receipts</span>
+        <span class="cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== search ===== -->
+    <section class="view" id="view-search" data-view="search" aria-labelledby="search-title">
+      <div class="hero" id="hero">
+        <span class="eyebrow reveal"><span class="eyebrow-dot"></span>Receipt &amp; invoice DMS · named-entity search</span>
+        <h1 class="display reveal" id="search-title">Find anything <em class="swipe">printed.</em></h1>
+        <p class="lede reveal">Search merchants, places, dates and amounts across every receipt. If nothing matches,
+          Thermal falls back to <b>similar spelling</b>, then to <b>similar meaning</b>.</p>
+
+        <form class="searchbar bezel reveal" id="search-form" role="search">
+          <div class="core">
+            <svg class="search-glyph" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+            <label class="sr-only" for="q">Search for an entity</label>
+            <input id="q" name="q" type="search" autocomplete="off" spellcheck="false"
+                   placeholder="Kuala Lumpur, Mutiara Mart, 03/11/2026…">
+            <kbd class="kbd" aria-hidden="true">Ctrl K</kbd>
+            <button class="cta" type="submit">
+              <span>Search</span>
+              <span class="cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+            </button>
+          </div>
+        </form>
+
+        <div class="type-filter reveal" id="type-filter" role="radiogroup" aria-label="Entity type"></div>
+
+        <div class="tryline reveal" id="tryline">
+          <span class="tryline-label">Try</span>
+          <button class="try" data-q="Mutiara Mart"><span>Mutiara Mart</span><i>exact</i></button>
+          <button class="try" data-q="Kuala Lumpr"><span>Kuala Lumpr</span><i>typo → fuzzy</i></button>
+          <button class="try" data-q="Johor Bahru"><span>Johor Bahru</span><i>not on file → meaning</i></button>
+        </div>
+      </div>
+
+      <div class="results" id="results" hidden>
+        <aside class="insight">
+          <div class="bezel">
+            <div class="core">
+              <div class="card-head">
+                <span class="eyebrow eyebrow-quiet">How it searched</span>
+                <h2 class="card-title">Search cascade</h2>
+              </div>
+              <ol class="cascade" id="cascade"></ol>
+            </div>
+          </div>
+          <div class="bezel">
+            <div class="core orbit-core">
+              <div class="card-head">
+                <span class="eyebrow eyebrow-quiet" id="orbit-eyebrow">Nearest entities</span>
+                <h2 class="card-title">Similarity orbit</h2>
+              </div>
+              <div class="orbit" id="orbit"></div>
+              <p class="card-note" id="orbit-note"></p>
+            </div>
+          </div>
+        </aside>
+
+        <div class="slips-col">
+          <div class="toolbar">
+            <p class="verdict" id="verdict" role="status"></p>
+            <div class="toolbar-actions">
+              <label class="switch">
+                <input type="checkbox" id="colour-all" checked>
+                <span class="switch-track" aria-hidden="true"></span>
+                <span>Colour all entities</span>
+              </label>
+              <button class="ghost-btn" id="export-results">Export CSV</button>
+            </div>
+          </div>
+          <div class="legend" id="legend" aria-label="Entity colour key"></div>
+          <div class="slips" id="slips"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== archive ===== -->
+    <section class="view" id="view-archive" data-view="archive" hidden aria-labelledby="archive-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow reveal"><span class="eyebrow-dot"></span>Archive</span>
+          <h2 class="display display-md reveal" id="archive-title">Every receipt, <em>on file.</em></h2>
+        </div>
+        <div class="section-actions reveal">
+          <button class="ghost-btn" id="export-docs">Export key fields</button>
+          <button class="ghost-btn" id="export-ents">Export entities</button>
+        </div>
+      </div>
+
+      <div class="bento" id="bento"></div>
+
+      <div class="archive-bar reveal">
+        <div class="field-pill">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+          <label class="sr-only" for="archive-filter">Filter documents</label>
+          <input id="archive-filter" type="search" placeholder="Filter by merchant, place or file name" autocomplete="off">
+        </div>
+        <div class="segmented" id="archive-sort" role="radiogroup" aria-label="Sort by">
+          <button role="radio" data-sort="added" aria-checked="true">Added</button>
+          <button role="radio" data-sort="date">Date</button>
+          <button role="radio" data-sort="total">Total</button>
+          <button role="radio" data-sort="merchant">A–Z</button>
+        </div>
+      </div>
+      <p class="archive-count" id="archive-count"></p>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <!-- ===== evaluation ===== -->
+    <section class="view" id="view-eval" data-view="eval" hidden aria-labelledby="eval-title">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow reveal"><span class="eyebrow-dot"></span>Evaluation · ICDAR 2019 SROIE</span>
+          <h2 class="display display-md reveal" id="eval-title">How well does it <em>read?</em></h2>
+          <p class="lede lede-sm reveal">Key-field extraction (merchant, date, total, location) scored against the labelled
+            receipts. Produced by <code>scripts/evaluate.py</code> and <code>scripts/evaluate_distilbert.py</code>.</p>
+        </div>
+        <div class="section-actions reveal">
+          <label class="sr-only" for="eval-run">Evaluation run</label>
+          <div class="select-pill"><select id="eval-run"></select></div>
+        </div>
+      </div>
+      <div id="eval-body"></div>
+    </section>
+  </main>
+
+  <!-- ===== document drawer ===== -->
+  <div class="overlay" id="drawer-overlay" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden></aside>
+
+  <!-- ===== upload modal ===== -->
+  <div class="overlay" id="upload-overlay" hidden></div>
+  <div class="modal" id="upload" role="dialog" aria-modal="true" aria-labelledby="upload-title" hidden>
+    <div class="bezel">
+      <div class="core">
+        <div class="modal-head">
+          <div>
+            <span class="eyebrow eyebrow-quiet">PDF · image · text</span>
+            <h2 class="card-title card-title-lg" id="upload-title">Feed the printer</h2>
+          </div>
+          <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <label class="slot" id="dropzone">
+          <input type="file" id="file-input" multiple class="sr-only">
+          <span class="slot-mouth" aria-hidden="true"></span>
+          <span class="slot-text"><b>Drop receipts here</b> or <u>browse</u></span>
+          <span class="slot-sub" id="slot-sub"></span>
+        </label>
+        <ol class="pipeline" id="pipeline" aria-label="Processing steps">
+          <li><b>Extract</b><span>PDF text or OCR</span></li>
+          <li><b>NER</b><span>rules + spaCy</span></li>
+          <li><b>Store</b><span>SQLite</span></li>
+          <li><b>Embed</b><span>MiniLM vectors</span></li>
+        </ol>
+        <ul class="queue" id="queue"></ul>
+        <div class="modal-foot">
+          <button class="ghost-btn" id="load-samples">Load sample receipts</button>
+          <button class="cta" id="process-btn" disabled>
+            <span>Process</span>
+            <span class="cta-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== settings popover ===== -->
+  <div class="popover" id="settings" role="dialog" aria-modal="false" aria-labelledby="settings-title" hidden>
+    <div class="bezel">
+      <div class="core" id="settings-core"></div>
+    </div>
+  </div>
+
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</body>
+</html>

@@ -40,6 +40,25 @@ Command line instead of the UI:
 
 Tests: `.\.venv\Scripts\python -m pytest`
 
+### Second UI: Thermal (web)
+
+An alternative to the Streamlit app, with the same features on a hand-built page:
+search with the exact → fuzzy → semantic cascade shown step by step, a *similarity
+orbit* that plots the entities nearest the query (distance = 1 − score), results
+printed as thermal receipts with the match highlighted, an archive with spend
+statistics, key-field correction, upload, settings and the SROIE evaluation.
+
+```powershell
+.\.venv\Scripts\python web_app.py                  # then open http://localhost:8600
+```
+
+`web_app.py` is a small JSON API on Tornado (installed with Streamlit, so nothing
+new to install) in front of the same `dms` package; the page is plain HTML, CSS and
+JavaScript in `web/`. It uses the same database as the Streamlit app
+(`data/dms.sqlite3`); pass `--db other.sqlite3` to use another. It listens on this
+computer only. Fonts come from Google Fonts and fall back to system fonts offline.
+Keyboard: **Ctrl K** or **/** jumps to search, **Esc** closes panels.
+
 ## How it works
 
 ```
@@ -368,6 +387,7 @@ enough to beat rules written for this domain.
 
 ```
 app.py                   Streamlit UI
+web_app.py, web/         Thermal, the second (web) UI: JSON API + HTML/CSS/JS page
 dms/                     the system (extract, ner, postcodes, fields, merchants, bert_ner, store, similar, pipeline, highlight, cli)
 scripts/make_samples.py  generates fictional sample receipts into data/samples/
 scripts/build_merchants.py  builds data/merchants.txt (known merchants) from SROIE dev labels
@@ -381,6 +401,7 @@ tests/test_dms.py        unit + end-to-end tests
 tests/test_bert_ner.py   BIO labelling and windowing for DistilBERT
 tests/test_merchants.py  merchant-name correction
 tests/test_postcodes.py  postcode -> town
+tests/test_web_app.py    Thermal's JSON API
 results/                 evaluation outputs
 data/                    samples, uploads, SROIE, OCR cache, merchants.txt, postcodes.csv and the SQLite database
 ```
