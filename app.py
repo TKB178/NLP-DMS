@@ -149,18 +149,27 @@ with st.sidebar:
         st.success(f"Processed {len(added)} of {len(files)} document(s).")
 
     if SAMPLES.exists() and st.button("Load sample receipts"):
-        with st.spinner("Running OCR and NER on the samples (first run downloads models)…"):
-            ids = dms.ingest_folder(SAMPLES)
-        st.session_state["just_added"] = (ids, [])
-        st.success(f"Loaded {len(ids)} sample document(s).")
+        try:
+            with st.spinner("Running OCR and NER on the samples (first run downloads models)…"):
+                ids = dms.ingest_folder(SAMPLES)
+        except Exception as error:  # e.g. a missing OCR or NER model: say so instead of a traceback
+            st.error(f"Could not load the samples: {str(error) or type(error).__name__}")
+        else:
+            st.session_state["just_added"] = (ids, [])
+            st.success(f"Loaded {len(ids)} sample document(s).")
 
     n_docs = len(dms.store.documents())
     if n_docs and st.button("Re-run NER on all documents",
                             help="Re-extract entities from the stored text with the NER mode above. "
                                  "Does not run OCR again."):
-        with st.spinner(f"Re-running NER ({NER_MODE_NAMES[ner_mode]})…"):
-            n = dms.rerun_ner()
-        st.success(f"Re-ran NER on {n} document(s).")
+        try:
+            with st.spinner(f"Re-running NER ({NER_MODE_NAMES[ner_mode]})…"):
+                n = dms.rerun_ner()
+        except Exception as error:  # rerun_ner keeps any document it could not re-run
+            st.error(f"Re-running NER stopped: {str(error) or type(error).__name__}. "
+                     "Documents not re-run yet are kept as they were.")
+        else:
+            st.success(f"Re-ran NER on {n} document(s).")
 
     has_bert = (BERT_DIR / "config.json").exists()
     show_bert = st.toggle(

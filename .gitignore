@@ -6,8 +6,11 @@ venv/
 .pytest_cache/
 .ipynb_checkpoints/
 
-# Large datasets and trained models (too big for git)
-data/
+# Large datasets and trained models (too big for git).
+# The two small lookup files are kept: merchant correction and postcode -> town need them.
+data/*
+!data/merchants.txt
+!data/postcodes.csv
 data.zip
 models/
 

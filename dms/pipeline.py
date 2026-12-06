@@ -104,14 +104,20 @@ class DMS:
         return [self.ingest(p) for p in files]
 
     def rerun_ner(self) -> int:
-        """Re-run NER on every stored document with the current mode (no new OCR)."""
+        """Re-run NER on every stored document with the current mode (no new OCR).
+
+        Entities are found before the old row is replaced, so if NER fails (e.g. the
+        spaCy model is missing) the document and its corrections are kept as they were."""
         docs = [self.store.document(d["id"]) for d in self.store.documents()]
         for doc in docs:
+            entities = extract_entities(doc["text"], use_model=self.use_model, use_rules=self.use_rules)
             edits = self.store.field_edits(doc["id"])  # keep the user's corrections
             # delete first: older rows may hold the same file under a relative path
             self.store.delete_document(doc["id"])
-            new_id = self.ingest(doc["path"], text=doc["text"], method=doc["method"])
+            new_id = self.store.add_document(doc["path"], doc["text"], entities,
+                                             method=doc["method"], ner_mode=self.ner_mode)
             self.store.set_field_edits(new_id, edits)
+            self._embed_new_entities()
         return len(self.store.documents())
 
     def _embed_new_entities(self) -> None:

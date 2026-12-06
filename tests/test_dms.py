@@ -190,6 +190,21 @@ def test_field_corrections_survive_rerunning_ner(dms):
     assert dms.store.field_edits(new["id"]) == {"company": "KL MART"}
 
 
+def test_a_failed_ner_rerun_keeps_the_documents_and_their_corrections(dms, monkeypatch):
+    doc = dms.store.documents()[0]
+    dms.store.set_field_edits(doc["id"], {"company": "KL MART"})
+
+    def broken_ner(*args, **kwargs):
+        raise OSError("spaCy model en_core_web_sm is not installed")
+
+    monkeypatch.setattr("dms.pipeline.extract_entities", broken_ner)
+    with pytest.raises(OSError):
+        dms.rerun_ner()
+    assert len(dms.store.documents()) == 2
+    assert dms.store.field_edits(doc["id"]) == {"company": "KL MART"}
+    assert dms.search("Kuala Lumpur").match_type == "exact"
+
+
 def test_a_merchant_the_user_corrects_becomes_a_known_merchant(dms):
     assert "KL MART SDN BHD" not in dms.merchant_list()
     dms.store.set_field_edits(dms.store.documents()[0]["id"], {"company": "KL MART SDN BHD"})
