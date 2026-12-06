@@ -25,6 +25,8 @@ DEFAULT_DB = Path(__file__).resolve().parent.parent / "data" / "dms.sqlite3"
 # low: real towns the embedding model barely knows still score 0.4-0.5 ("Klang" ->
 # "Kuching" 0.43). An unrecognised query is compared with every entity, and there
 # nonsense scores 0.3-0.45 ("qwxzv" -> an invoice number 0.32), so the bar is higher.
+# Some real towns score under even the low bar ("Alor Setar" -> "Perak" 0.26), so a
+# recognised query always keeps its single closest entity of that type.
 SIMILAR_MIN_SCORE = 0.3
 UNTYPED_MIN_SCORE = 0.5
 
@@ -152,6 +154,8 @@ class DMS:
             query_vec = self.embedder.encode([q])[0]
             min_score = SIMILAR_MIN_SCORE if target else UNTYPED_MIN_SCORE
             similar = semantic_matches(query_vec, keys, matrix, top_k=top_k, min_score=min_score)
+            if not similar and target:
+                similar = semantic_matches(query_vec, keys, matrix, top_k=1, min_score=-1.0)
             if similar:
                 return self._result(query, "similar", [(n, l, s) for (n, l), s in similar])
 

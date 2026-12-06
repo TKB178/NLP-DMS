@@ -156,6 +156,17 @@ def test_missing_place_falls_back_to_similar_places(dms):
     assert all(label == "LOC" for _, label, _ in result.terms)
 
 
+# Real towns the embedding model barely knows score under SIMILAR_MIN_SCORE against every
+# place in these receipts ("alor setar" -> "perak" 0.26, "port dickson" -> "kuala lumpur"
+# 0.24), but a query recognised as a place still gets the closest place, never nothing.
+@pytest.mark.parametrize("query", ["Alor Setar", "Port Dickson"])
+def test_a_recognised_place_with_only_weak_matches_still_gets_the_closest_place(dms, query):
+    result = dms.search(query)
+    assert result.match_type == "similar"
+    assert [label for _, label, _ in result.terms] == ["LOC"]
+    assert result.hits and all(h.matched for h in result.hits)
+
+
 # Both score just over 0.3 against these receipts ("banana" -> "perak" 0.33,
 # "weather today" -> "16.60" 0.32), so a too-low bar would return them.
 @pytest.mark.parametrize("query", ["banana", "weather today"])
