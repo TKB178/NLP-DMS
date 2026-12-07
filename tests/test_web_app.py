@@ -38,6 +38,9 @@ class TestApi(AsyncHTTPTestCase):
         assert code == 200
         assert status["n_docs"] == 2
         assert set(status["labels"]) >= {"ORG", "LOC", "DATE", "MONEY"}
+        # a database outside the project: only its name is shown, and it isn't Streamlit's
+        assert status["db"] == "dms.sqlite3"
+        assert status["db_is_streamlits"] is False
 
     def test_documents_have_key_fields(self):
         _, docs = self.get_json("/api/documents")

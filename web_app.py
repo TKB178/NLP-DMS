@@ -54,6 +54,7 @@ ORBIT_SIZE = 9  # entities drawn around the query in the similarity orbit
 
 WORKER = ThreadPoolExecutor(max_workers=1, thread_name_prefix="dms")
 dms: DMS | None = None
+db_file: Path = DEFAULT_DB
 settings = {"ocr": "tesseract", "ner": "hybrid", "fix_merchants": True}
 _bert = None
 
@@ -63,8 +64,9 @@ def run(fn, *args, **kwargs):
 
 
 def init_dms(db_path: str | Path) -> DMS:
-    global dms
+    global dms, db_file
     dms = DMS(db_path)
+    db_file = Path(db_path).resolve()
     settings["ocr"] = ocr_engine()
     dms.ocr_engine, dms.ner_mode = settings["ocr"], settings["ner"]
     return dms
@@ -168,6 +170,9 @@ def status_json() -> dict:
         "known_merchants": len(dms.merchant_list()),
         "labels": LABELS, "colours": COLOURS,
         "extensions": sorted(SUPPORTED_EXTS),
+        # Shown in the settings, so never a full path (it would name the user's folders)
+        "db": db_file.relative_to(ROOT).as_posix() if db_file.is_relative_to(ROOT) else db_file.name,
+        "db_is_streamlits": db_file == DEFAULT_DB.resolve(),  # app.py always uses DEFAULT_DB
     }
 
 

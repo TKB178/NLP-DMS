@@ -207,7 +207,7 @@ $("#legend").addEventListener("focusout", () => lens(null));
 const STAGES = [
   { key: "exact", name: "Exact", desc: "An entity equals or contains the query." },
   { key: "fuzzy", name: "Fuzzy spelling", desc: "Edit similarity ≥ 0.85 (RapidFuzz): catches typos and OCR slips." },
-  { key: "similar", name: "Semantic", desc: "Cosine similarity of MiniLM sentence embeddings, same entity type only." },
+  { key: "similar", name: "Semantic", desc: "Cosine similarity of MiniLM sentence embeddings, within the query's entity type when it can be told." },
 ];
 const STAGE_STATES = {
   exact: ["hit", "skip", "skip"], fuzzy: ["miss", "hit", "skip"],
@@ -797,7 +797,16 @@ async function afterDataChange() {
 }
 
 // ---------- upload ----------
+// The step captions name the OCR engine and NER mode the settings will use.
+function renderPipelineSteps() {
+  const s = state.status?.settings;
+  if (!s) return;
+  $("#step-extract").textContent = `PDF text or ${state.status.ocr_names[s.ocr]}`;
+  $("#step-ner").textContent = { hybrid: "rules + spaCy", rules: "rules only", model: "spaCy only" }[s.ner];
+}
+
 function openUpload() {
+  renderPipelineSteps();
   if (!state.busy) { state.queue = []; renderQueue(); $("#pipeline").className = "pipeline"; }
   openLayer($("#upload"), $("#upload-overlay"));
   setTimeout(() => $("#upload [data-close]").focus(), 50);
@@ -896,20 +905,20 @@ function renderSettings() {
   const seg = (name, options, value, disabled = () => false) => `<div class="segmented" role="radiogroup" data-set="${name}">
     ${Object.entries(options).map(([k, v]) => `<button role="radio" data-val="${k}" aria-checked="${value === k}" ${disabled(k) ? "disabled" : ""}>${esc(v)}</button>`).join("")}</div>`;
   $("#settings-core").innerHTML = `
-    <div class="card-head"><span class="eyebrow eyebrow-quiet">Applies to new documents</span><h2 class="card-title" id="settings-title">Processing</h2></div>
+    <div class="card-head"><span class="eyebrow eyebrow-quiet">OCR · NER · database</span><h2 class="card-title" id="settings-title">Processing</h2></div>
     <div class="set-group"><div class="set-label">OCR engine</div>
       ${seg("ocr", s.ocr_names, s.settings.ocr, (k) => k === "tesseract" && !s.has_tesseract)}
-      <p class="set-help">${s.has_tesseract ? "" : "Tesseract is not installed, so EasyOCR is used. "}Tesseract is fast on CPU. EasyOCR is a deep-learning OCR (English + Malay), about 40× slower on CPU.</p></div>
+      <p class="set-help">${s.has_tesseract ? "" : "Tesseract is not installed, so EasyOCR is used. "}Reads images and scanned PDF pages added from now on. Tesseract is fast on CPU. EasyOCR is a deep-learning OCR (English + Malay), about 40× slower on CPU.</p></div>
     <div class="set-group"><div class="set-label">NER mode</div>
       ${seg("ner", NER_SHORT, s.settings.ner)}
-      <p class="set-help">Rules = regex + Malaysian place gazetteer + merchant layout rule. spaCy = en_core_web_sm. Hybrid = both; rules win on overlap.</p>
+      <p class="set-help">Used for documents added from now on; re-run to apply it to stored ones. Rules = regex + Malaysian place gazetteer + postcode → town + merchant layout rule. spaCy = en_core_web_sm. Hybrid = both; rules win on overlap.</p>
       <div><button class="ghost-btn" id="rerun-btn" ${s.n_docs ? "" : "disabled"}>Re-run NER on all documents</button></div></div>
     <div class="set-group">
       <label class="switch"><input type="checkbox" id="fix-merchants" ${s.settings.fix_merchants ? "checked" : ""}><span class="switch-track" aria-hidden="true"></span><span>Correct merchant names</span></label>
-      <p class="set-help">A merchant name OCR nearly got right (≥ 90 % similar to one of ${s.known_merchants} known merchants) is shown in the known spelling.</p></div>
+      <p class="set-help">A merchant name OCR nearly got right (≥ 90 % similar to one of ${s.known_merchants} known merchants) is shown in the known spelling, on every document.</p></div>
     <div class="set-group"><div class="set-label">Database</div>
       <div class="confirm" id="clear-area"><button class="ghost-btn danger-btn" id="clear-btn" ${s.n_docs ? "" : "disabled"}>Clear all ${s.n_docs} documents</button></div>
-      <p class="set-help">Shared with the Streamlit app. The original files stay on disk.</p></div>`;
+      <p class="set-help">${esc(s.db)}${s.db_is_streamlits ? ": the same file the Streamlit app uses when it runs on this computer" : " (the Streamlit app uses data/dms.sqlite3)"}. The original files stay on disk.</p></div>`;
 }
 function openSettings() {
   renderSettings();
@@ -946,7 +955,7 @@ $("#settings").addEventListener("click", async (e) => {
     renderSettings();
   }
   if (e.target.closest("#clear-btn")) {
-    $("#clear-area").innerHTML = `<span>Delete all ${state.status.n_docs} documents and everything extracted from them?</span>
+    $("#clear-area").innerHTML = `<span>Delete all ${state.status.n_docs} documents, everything extracted from them and your corrections? This cannot be undone.</span>
       <button class="ghost-btn danger-solid" id="clear-yes">Yes, delete all</button><button class="ghost-btn" id="clear-no">Cancel</button>`;
   }
   if (e.target.closest("#clear-no")) renderSettings();
@@ -1059,7 +1068,7 @@ function renderEval() {
       <div class="bezel kpi reveal"><div class="core">
         <div class="kpi-name"><span class="dot" style="--c: ${VARIANT_VAR(v.key)}"></span>${esc(v.variant)}</div>
         <div class="stat-big">${v.macro_f1 == null ? "—" : v.macro_f1.toFixed(3)}</div>
-        <div class="stat-sub">${macroLabel}${v.ms_per_receipt != null ? ` · ${v.ms_per_receipt.toFixed(1)} ms per receipt` : ""}</div>
+        <div class="stat-sub">${macroLabel}${v.ms_per_receipt != null ? ` · ${v.ms_per_receipt.toFixed(1)} ms per receipt for NER&nbsp;+&nbsp;fields` : ""}</div>
       </div></div>`).join("")}</div>
     ${d.is_bert ? `<p class="muted" style="margin-top:14px">DistilBERT predicts the full address and the rules a town, so location is not compared; macro F1 averages company, date and total.</p>` : ""}
     <div class="bezel chart-card reveal"><div class="core">

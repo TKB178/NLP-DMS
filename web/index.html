@@ -197,8 +197,8 @@
           <span class="slot-sub" id="slot-sub"></span>
         </label>
         <ol class="pipeline" id="pipeline" aria-label="Processing steps">
-          <li><b>Extract</b><span>PDF text or OCR</span></li>
-          <li><b>NER</b><span>rules + spaCy</span></li>
+          <li><b>Extract</b><span id="step-extract">PDF text or OCR</span></li>
+          <li><b>NER</b><span id="step-ner">rules + spaCy</span></li>
           <li><b>Store</b><span>SQLite</span></li>
           <li><b>Embed</b><span>MiniLM vectors</span></li>
         </ol>
