@@ -59,13 +59,16 @@ if (-not $tesseractFound) {
     Write-Host "      For faster OCR: winget install UB-Mannheim.TesseractOCR" -ForegroundColor Yellow
 }
 
-# Open the browser once the server answers.
+# Open the browser once the server answers. Probe 127.0.0.1, where web_app.py
+# listens: "localhost" tries IPv6 (::1) first, and on Windows that refusal
+# alone takes ~2 s, so a localhost probe would always hit its timeout.
 $url = "http://localhost:$Port"
-Start-Job -ArgumentList $url -ScriptBlock {
-    param($u)
+$probe = "http://127.0.0.1:$Port"
+Start-Job -ArgumentList $url, $probe -ScriptBlock {
+    param($u, $p)
     for ($i = 0; $i -lt 180; $i++) {
         try {
-            Invoke-WebRequest $u -UseBasicParsing -TimeoutSec 2 | Out-Null
+            Invoke-WebRequest $p -UseBasicParsing -TimeoutSec 2 | Out-Null
             Start-Process $u
             return
         } catch {
