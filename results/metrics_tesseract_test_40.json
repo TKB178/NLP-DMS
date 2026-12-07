@@ -17,12 +17,12 @@
       "correct": 33
     },
     "total": {
-      "precision": 0.875,
-      "recall": 0.875,
-      "f1": 0.875,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
       "labelled": 40,
       "predicted": 40,
-      "correct": 35
+      "correct": 36
     },
     "location": {
       "precision": 1.0,
@@ -32,8 +32,8 @@
       "predicted": 39,
       "correct": 39
     },
-    "macro_f1": 0.7889407061958694,
-    "ms_per_receipt": 1.6107725037727505,
+    "macro_f1": 0.7951907061958694,
+    "ms_per_receipt": 1.6911775164771825,
     "company_near_match_recall": 0.775
   },
   "model": {
@@ -70,7 +70,7 @@
       "correct": 5
     },
     "macro_f1": 0.158661983532105,
-    "ms_per_receipt": 226.62455248646438,
+    "ms_per_receipt": 231.6851450013928,
     "company_near_match_recall": 0.075
   },
   "hybrid": {
@@ -91,12 +91,12 @@
       "correct": 33
     },
     "total": {
-      "precision": 0.875,
-      "recall": 0.875,
-      "f1": 0.875,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9,
       "labelled": 40,
       "predicted": 40,
-      "correct": 35
+      "correct": 36
     },
     "location": {
       "precision": 1.0,
@@ -106,8 +106,8 @@
       "predicted": 39,
       "correct": 39
     },
-    "macro_f1": 0.7889407061958694,
-    "ms_per_receipt": 29.042949984432198,
+    "macro_f1": 0.7951907061958694,
+    "ms_per_receipt": 27.411994989961386,
     "company_near_match_recall": 0.775
   }
 }

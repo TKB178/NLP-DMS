@@ -17,24 +17,24 @@
       "correct": 151
     },
     "total": {
-      "precision": 0.8486486486486486,
-      "recall": 0.8351063829787234,
-      "f1": 0.8418230563002682,
+      "precision": 0.8540540540540541,
+      "recall": 0.8404255319148937,
+      "f1": 0.8471849865951742,
       "labelled": 188,
       "predicted": 185,
-      "correct": 157
+      "correct": 158
     },
     "location": {
-      "precision": 1.0,
-      "recall": 0.7074468085106383,
-      "f1": 0.8286604361370716,
+      "precision": 0.9832402234636871,
+      "recall": 0.9361702127659575,
+      "f1": 0.9591280653950954,
       "labelled": 188,
-      "predicted": 133,
-      "correct": 133
+      "predicted": 179,
+      "correct": 176
     },
-    "macro_f1_company_date_total": 0.7248819290408796,
+    "macro_f1_company_date_total": 0.7266692391391815,
     "company_near_match_recall": 0.8085106382978723,
-    "ms_per_receipt": 1.1926446806025157
+    "ms_per_receipt": 1.570423933717006
   },
   "distilbert": {
     "company": {
@@ -71,6 +71,6 @@
     },
     "macro_f1_company_date_total": 0.6250750195256299,
     "company_near_match_recall": 0.7446808510638298,
-    "ms_per_receipt": 603.4787101064254
+    "ms_per_receipt": 622.3838654281126
   }
 }

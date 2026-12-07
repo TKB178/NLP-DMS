@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from dms.extract import group_into_lines, ocr_image  # noqa: E402
-from dms.fields import amount, receipt_fields  # noqa: E402
+from dms.fields import amount, receipt_fields, typed_amount  # noqa: E402
 from dms.merchants import MerchantList  # noqa: E402
 from dms.ner import extract_entities, normalise  # noqa: E402
 
@@ -123,7 +123,8 @@ def is_correct(field: str, predicted: str | None, gold: dict) -> bool:
         p, g = parse_date(predicted), parse_date(gold["date"])
         return p is not None and p == g
     if field == "total":
-        return amount(predicted) is not None and amount(predicted) == amount(gold["total"])
+        # The label is read as typed: one label (receipt 474) is "43.7", which amount() can't read.
+        return amount(predicted) is not None and amount(predicted) == typed_amount(gold["total"])
     if field == "location":
         address = " " + normalise(re.sub(r"[^\w\s]", " ", gold["address"])) + " "
         places = [normalise(p) for p in predicted.split(",")]

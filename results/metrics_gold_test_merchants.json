@@ -17,12 +17,12 @@
       "correct": 187
     },
     "total": {
-      "precision": 0.9680851063829787,
-      "recall": 0.9680851063829787,
-      "f1": 0.9680851063829787,
+      "precision": 0.973404255319149,
+      "recall": 0.973404255319149,
+      "f1": 0.973404255319149,
       "labelled": 188,
       "predicted": 188,
-      "correct": 182
+      "correct": 183
     },
     "location": {
       "precision": 1.0,
@@ -32,8 +32,8 @@
       "predicted": 183,
       "correct": 183
     },
-    "macro_f1": 0.9700349830819521,
-    "ms_per_receipt": 1.4832095779290304,
+    "macro_f1": 0.9713647703159948,
+    "ms_per_receipt": 1.6589574472473418,
     "company_near_match_recall": 0.9521276595744681,
     "company_names_corrected": 2
   },
@@ -71,7 +71,7 @@
       "correct": 12
     },
     "macro_f1": 0.11877896547626457,
-    "ms_per_receipt": 66.87114733652747,
+    "ms_per_receipt": 70.91258829670086,
     "company_near_match_recall": 0.10638297872340426,
     "company_names_corrected": 9
   },
@@ -93,12 +93,12 @@
       "correct": 187
     },
     "total": {
-      "precision": 0.9680851063829787,
-      "recall": 0.9680851063829787,
-      "f1": 0.9680851063829787,
+      "precision": 0.973404255319149,
+      "recall": 0.973404255319149,
+      "f1": 0.973404255319149,
       "labelled": 188,
       "predicted": 188,
-      "correct": 182
+      "correct": 183
     },
     "location": {
       "precision": 1.0,
@@ -108,8 +108,8 @@
       "predicted": 183,
       "correct": 183
     },
-    "macro_f1": 0.9700349830819521,
-    "ms_per_receipt": 26.20124893245644,
+    "macro_f1": 0.9713647703159948,
+    "ms_per_receipt": 31.829760635910713,
     "company_near_match_recall": 0.9521276595744681,
     "company_names_corrected": 2
   }

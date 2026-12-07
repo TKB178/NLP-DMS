@@ -4,9 +4,9 @@
 |---|---|---|---|---|
 | rules | company | 0.592 | 0.580 | 0.586 |
 | rules | date | 0.888 | 0.803 | 0.844 |
-| rules | total | 0.849 | 0.835 | 0.842 |
+| rules | total | 0.854 | 0.840 | 0.847 |
 | rules | location | 0.983 | 0.936 | 0.959 |
-| **rules** | **macro F1** | | | **0.808** |
+| **rules** | **macro F1** | | | **0.809** |
 | model | company | 0.042 | 0.037 | 0.040 |
 | model | date | 0.328 | 0.117 | 0.173 |
 | model | total | 0.308 | 0.043 | 0.075 |
@@ -14,15 +14,15 @@
 | **model** | **macro F1** | | | **0.151** |
 | hybrid | company | 0.583 | 0.580 | 0.581 |
 | hybrid | date | 0.888 | 0.803 | 0.844 |
-| hybrid | total | 0.849 | 0.835 | 0.842 |
+| hybrid | total | 0.854 | 0.840 | 0.847 |
 | hybrid | location | 0.972 | 0.936 | 0.954 |
-| **hybrid** | **macro F1** | | | **0.805** |
+| **hybrid** | **macro F1** | | | **0.807** |
 
 | Variant | Company near-match recall (≥90% similar) | ms / receipt (NER + fields) |
 |---|---|---|
-| rules | 0.809 | 2.6 |
-| model | 0.048 | 130.1 |
-| hybrid | 0.809 | 58.5 |
+| rules | 0.809 | 1.6 |
+| model | 0.048 | 66.4 |
+| hybrid | 0.809 | 25.3 |
 
 Company names replaced by a known merchant: rules 20, model 4, hybrid 20 (of 188 receipts).
 

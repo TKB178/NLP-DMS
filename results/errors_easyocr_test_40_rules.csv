@@ -40,5 +40,4 @@ id,field,expected,predicted
 472,date,18/04/2017,13/04/2017
 473,company,SANYU STATIONERY SHOP,SANYU STATIONERY $HOP
 473,date,18/04/2017,18/94/2017
-474,total,43.7,43.70
 475,total,14.90,5.00

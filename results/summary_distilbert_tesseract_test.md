@@ -4,9 +4,9 @@
 |---|---|---|---|---|
 | rules | company | 0.495 | 0.484 | 0.489 |
 | rules | date | 0.888 | 0.803 | 0.844 |
-| rules | total | 0.849 | 0.835 | 0.842 |
-| rules | location | 1.000 | 0.707 | 0.829 |
-| **rules** | **macro F1 (company, date, total)** | | | **0.725** |
+| rules | total | 0.854 | 0.840 | 0.847 |
+| rules | location | 0.983 | 0.936 | 0.959 |
+| **rules** | **macro F1 (company, date, total)** | | | **0.727** |
 | distilbert | company | 0.421 | 0.410 | 0.415 |
 | distilbert | date | 0.879 | 0.734 | 0.800 |
 | distilbert | total | 0.856 | 0.537 | 0.660 |
@@ -15,5 +15,5 @@
 
 | Variant | Company near-match recall (>=90% similar) | ms / receipt |
 |---|---|---|
-| rules | 0.809 | 1.2 |
-| distilbert | 0.745 | 603.5 |
+| rules | 0.809 | 1.6 |
+| distilbert | 0.745 | 622.4 |
