@@ -499,14 +499,13 @@ with eval_tab:
         st.info("No evaluation results yet. Run `python scripts/evaluate.py` first.")
     else:
         st.caption("Key-field extraction on the SROIE receipt dataset (merchant, date, total, location), "
-                   "scored against the labelled answers. Produced by scripts/evaluate.py "
-                   "and scripts/evaluate_distilbert.py.")
+                   "scored against the labelled answers.")
         default = runs.index("tesseract_test") if "tesseract_test" in runs else 0
         run = st.selectbox("Evaluation run", runs, index=default, format_func=results.run_title)
         by_field, overall = metric_rows(run)
         is_bert_run = results.is_bert_run(run)
         if is_bert_run:
-            st.caption("Produced by scripts/evaluate_distilbert.py. Macro F1 here averages company, date and "
+            st.caption("Macro F1 here averages company, date and "
                        "total only: DistilBERT predicts the full address, the rules a town (location), "
                        "so those two fields are not compared.")
 
