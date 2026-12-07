@@ -52,6 +52,15 @@ statistics, key-field correction, upload, settings and the SROIE evaluation.
 .\.venv\Scripts\python web_app.py                  # then open http://localhost:8600
 ```
 
+Or, straight after cloning, one command that sets everything up on the first run
+(Python 3.12 must be installed) and then starts Thermal and opens the browser:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\run_thermal.ps1
+```
+
+`-Port 8700` and `-Db data\demo.sqlite3` are passed on to `web_app.py`.
+
 `web_app.py` is a small JSON API on Tornado (installed with Streamlit, so nothing
 new to install) in front of the same `dms` package; the page is plain HTML, CSS and
 JavaScript in `web/`. It uses the same database as the Streamlit app
