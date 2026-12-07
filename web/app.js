@@ -978,6 +978,7 @@ async function loadEval() {
       const select = $("#eval-run");
       select.innerHTML = state.evalRuns.runs.map((r) => `<option value="${esc(r.name)}">${esc(r.title)}</option>`).join("");
       if (state.evalRuns.default) select.value = state.evalRuns.default;
+      renderRunPicker();
     }
     if (!state.evalRuns.runs.length) {
       body.innerHTML = `<div class="empty-state"><h3>No evaluation results yet.</h3><p>Run <code>python scripts/evaluate.py</code> first.</p></div>`;
@@ -988,6 +989,58 @@ async function loadEval() {
   } catch (e) { body.innerHTML = `<p class="form-error">${esc(e.message)}</p>`; }
 }
 $("#eval-run").addEventListener("change", (e) => loadEvalRun(e.target.value));
+
+// The run picker: a button plus a scrolling list. The hidden #eval-run select still holds the chosen run.
+function renderRunPicker() {
+  const select = $("#eval-run");
+  $("#run-btn-text").textContent = select.selectedOptions[0]?.text || "No runs yet";
+  $("#run-list").innerHTML = [...select.options].map((o) =>
+    `<li role="option" tabindex="-1" data-run="${esc(o.value)}" aria-selected="${o.value === select.value}">${esc(o.text)}</li>`).join("");
+}
+function openRunList() {
+  const list = $("#run-list");
+  if (!list.children.length) return;
+  // Open to the left of the button's right edge, unless that would run off the screen (narrow layouts).
+  const btnRect = $("#run-btn").getBoundingClientRect();
+  list.classList.toggle("align-left", btnRect.right < Math.min(460, innerWidth - 32) + 16);
+  list.hidden = false;
+  $("#run-btn").setAttribute("aria-expanded", "true");
+  const current = list.querySelector('[aria-selected="true"]') || list.firstElementChild;
+  current.scrollIntoView({ block: "nearest" });
+  current.focus({ preventScroll: true });
+}
+function closeRunList(refocus) {
+  if ($("#run-list").hidden) return;
+  $("#run-list").hidden = true;
+  $("#run-btn").setAttribute("aria-expanded", "false");
+  if (refocus) $("#run-btn").focus();
+}
+function pickRun(name) {
+  const select = $("#eval-run");
+  closeRunList(true);
+  if (name === select.value) return;
+  select.value = name;
+  renderRunPicker();
+  select.dispatchEvent(new Event("change"));
+}
+$("#run-btn").addEventListener("click", (e) => { e.stopPropagation(); $("#run-list").hidden ? openRunList() : closeRunList(); });
+$("#run-btn").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); openRunList(); }
+});
+$("#run-list").addEventListener("click", (e) => {
+  const item = e.target.closest("li[data-run]");
+  if (item) pickRun(item.dataset.run);
+});
+$("#run-list").addEventListener("keydown", (e) => {
+  const item = document.activeElement.closest?.("li[data-run]");
+  if (!item) return;
+  const step = { ArrowDown: item.nextElementSibling, ArrowUp: item.previousElementSibling,
+    Home: item.parentElement.firstElementChild, End: item.parentElement.lastElementChild }[e.key];
+  if (step !== undefined) { e.preventDefault(); step?.focus(); step?.scrollIntoView({ block: "nearest" }); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pickRun(item.dataset.run); }
+  else if (e.key === "Tab") closeRunList();
+});
+document.addEventListener("click", (e) => { if (!e.target.closest(".run-picker")) closeRunList(); });
 
 async function loadEvalRun(name) {
   $("#eval-body").innerHTML = `<div class="skeleton"></div>`;
@@ -1127,6 +1180,7 @@ addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (!$("#drawer").hidden) closeDrawer();
     else if (!$("#upload").hidden && !state.busy) closeUpload();
+    else if (!$("#run-list").hidden) closeRunList(true);
     else closeSettings();
   }
 });

@@ -161,8 +161,13 @@
             receipts.</p>
         </div>
         <div class="section-actions reveal">
-          <label class="sr-only" for="eval-run">Evaluation run</label>
-          <div class="select-pill"><select id="eval-run"></select></div>
+          <span class="sr-only" id="eval-run-label">Evaluation run</span>
+          <div class="run-picker">
+            <select id="eval-run" hidden aria-hidden="true" tabindex="-1"></select>
+            <button type="button" class="run-btn" id="run-btn" aria-haspopup="listbox" aria-expanded="false"
+              aria-controls="run-list" aria-labelledby="eval-run-label run-btn-text"><span id="run-btn-text">Loading runs…</span></button>
+            <ul class="run-list" id="run-list" role="listbox" aria-labelledby="eval-run-label" hidden></ul>
+          </div>
         </div>
       </div>
       <div id="eval-body"></div>
