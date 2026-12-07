@@ -132,12 +132,17 @@ Held-out **test** split, dataset OCR text, 188 receipts:
 |---|---|---|---|
 | Company | **0.936** | 0.066 | 0.936 |
 | Date | **0.995** | 0.229 | 0.995 |
-| Total | **0.968** | 0.056 | 0.968 |
+| Total | **0.973** | 0.056 | 0.973 |
 | Location | **0.987** | 0.085 | **0.987** |
-| **Macro F1** | **0.971** | 0.109 | **0.971** |
+| **Macro F1** | **0.973** | 0.109 | **0.973** |
 
 Location was 0.871 (rules) / 0.788 (hybrid) and macro F1 0.942 / 0.922 before the
 [postcode → town](#postcode--town) step.
+
+Receipt 474's total is labelled "43.7". The scorer now reads it as written, so a
+predicted 43.70 counts as correct. Scores labelled *before* in this README were measured
+earlier, when that receipt's total always counted as wrong: about 0.002 lower macro F1
+on 188 receipts and 0.006 lower on the first 40.
 
 Company near-match recall (≥ 90 % character similarity, i.e. right apart from OCR
 slips such as "SDN BND"): 0.952. NER + field selection takes ~1–2 ms per receipt
@@ -166,9 +171,9 @@ text source), plus Tesseract on **all 188** test receipts:
 |---|---|---|---|---|
 | Company | 0.900 | **0.575** | 0.425 | 0.489 |
 | Date | 1.000 | 0.865 | **0.868** | 0.844 |
-| Total | 0.925 | 0.590 | **0.875** | 0.842 |
+| Total | 0.950 | 0.615 | **0.900** | 0.847 |
 | Location | 0.987 | 0.987 | 0.987 | 0.959 |
-| **Macro F1** | **0.953** | 0.754 | **0.789** | **0.783** |
+| **Macro F1** | **0.959** | 0.761 | **0.795** | **0.785** |
 | Company near-match recall | 0.900 | **0.800** | 0.775 | 0.809 |
 | OCR time per receipt (CPU) | – | 35–60 s | **~1 s** | ~1 s |
 
@@ -231,14 +236,14 @@ Held-out **test** split, 188 receipts:
 |---|---|---|---|---|
 | Company | **0.936** | 0.872 | **0.489** | 0.415 |
 | Date | **0.995** | 0.967 | **0.844** | 0.800 |
-| Total | **0.968** | 0.812 | **0.842** | 0.660 |
-| **Macro F1 (company, date, total)** | **0.966** | 0.884 | **0.725** | 0.625 |
+| Total | **0.973** | 0.818 | **0.847** | 0.660 |
+| **Macro F1 (company, date, total)** | **0.968** | 0.886 | **0.727** | 0.625 |
 | Full address (≥ 90 % similar) | – | **0.960** | – | **0.802** |
 | Company near-match recall | **0.952** | 0.888 | **0.809** | 0.745 |
 | Time per receipt (CPU) | **~1 ms** | ~0.6–0.8 s | **~1 ms** | ~0.6–0.8 s |
 
 - **The rules beat DistilBERT on every shared field**, with both text sources, and are
-  hundreds of times faster. Most DistilBERT total errors are *no prediction* (36 of 50): the total
+  hundreds of times faster. Most DistilBERT total errors are *no prediction* (36 of 49): the total
   amount often appears several times (TOTAL, CASH, GST summary) and only one is labelled,
   so the model learns to be cautious.
 - **DistilBERT adds what the rules can't do: the full address** (0.960 F1), where the rules
@@ -272,9 +277,12 @@ Held-out **test** split, rules variant, location (company, date and total are un
 
 | Text source | Precision | Recall | **F1 before → after** | Macro F1 before → after |
 |---|---|---|---|---|
-| Dataset text, 188 | 1.000 → 1.000 | 0.771 → 0.973 | 0.871 → **0.987** | 0.942 → **0.971** |
-| Tesseract, 188 | 1.000 → 0.983 | 0.707 → 0.936 | 0.829 → **0.959** | 0.751 → **0.783** |
-| EasyOCR, first 40 | 1.000 → 1.000 | 0.750 → 0.975 | 0.857 → **0.987** | 0.722 → **0.754** |
+| Dataset text, 188 | 1.000 → 1.000 | 0.771 → 0.973 | 0.871 → **0.987** | 0.942 → **0.973** |
+| Tesseract, 188 | 1.000 → 0.983 | 0.707 → 0.936 | 0.829 → **0.959** | 0.751 → **0.785** |
+| EasyOCR, first 40 | 1.000 → 1.000 | 0.750 → 0.975 | 0.857 → **0.987** | 0.722 → **0.761** |
+
+(The macro F1 "after" column also includes the receipt-474 scoring fix described under
+[Results](#results-f1).)
 
 Hybrid improves the same way (dataset text 0.788 → 0.987): with a rule-found place on
 almost every receipt, spaCy's guesses are no longer used.
@@ -332,9 +340,9 @@ Held-out **test** split, rules variant, scored once:
 
 | Text source | Company F1 before → after | Macro F1 before → after | Names corrected |
 |---|---|---|---|
-| Tesseract, 188 receipts | 0.489 → **0.586** | 0.783 → **0.808** | 20 (19 right) |
-| EasyOCR, first 40 | 0.575 → **0.775** | 0.754 → **0.804** | 9 (9 right) |
-| Dataset text, 188 | 0.936 → 0.931 | 0.971 → 0.970 | 2 |
+| Tesseract, 188 receipts | 0.489 → **0.586** | 0.785 → **0.809** | 20 (19 right) |
+| EasyOCR, first 40 | 0.575 → **0.775** | 0.761 → **0.811** | 9 (9 right) |
+| Dataset text, 188 | 0.936 → 0.931 | 0.973 → 0.971 | 2 |
 
 (Macro F1 here includes the postcode step; company F1 doesn't depend on it.)
 
@@ -353,18 +361,18 @@ Held-out **test** split, rules variant, scored once:
 
 Held-out **test** split, 188 receipts. Macro F1 over company, date and total, the three
 fields every model predicts (location and address measure different things, so they are
-left out; this is why the rules show 0.966 here and 0.971 in the 4-field table above).
+left out; this is why the rules show 0.968 here and 0.973 in the 4-field table above).
 
 | Model | Company | Date | Total | **Macro F1, dataset text** | **Macro F1, Tesseract text** | Time per receipt (CPU) | Used for search |
 |---|---|---|---|---|---|---|---|
-| Rules | **0.936** | **0.995** | **0.968** | **0.966** | **0.725** | ~1 ms | yes (sidebar) |
-| Hybrid (rules + spaCy) | **0.936** | **0.995** | **0.968** | **0.966** | 0.724 | ~25–40 ms | yes (default) |
-| DistilBERT (fine-tuned) | 0.872 | 0.967 | 0.812 | 0.884 | 0.625 | ~0.6–0.8 s | no: 4 of 8 entity types |
+| Rules | **0.936** | **0.995** | **0.973** | **0.968** | **0.727** | ~1 ms | yes (sidebar) |
+| Hybrid (rules + spaCy) | **0.936** | **0.995** | **0.973** | **0.968** | 0.725 | ~25–40 ms | yes (default) |
+| DistilBERT (fine-tuned) | 0.872 | 0.967 | 0.818 | 0.886 | 0.625 | ~0.6–0.8 s | no: 4 of 8 entity types |
 | spaCy only | 0.066 | 0.229 | 0.056 | 0.117 | 0.092 | ~70–80 ms | yes (sidebar) |
 
 Field scores are on dataset text. Ranking, the same with both text sources:
 rules ≈ hybrid > DistilBERT > spaCy. Training on the receipts lifts a learned model from
-0.117 (spaCy, trained on news) to 0.884 (DistilBERT), but ~380 training receipts are not
+0.117 (spaCy, trained on news) to 0.886 (DistilBERT), but ~380 training receipts are not
 enough to beat rules written for this domain.
 
 ### Findings for the report
@@ -375,7 +383,7 @@ enough to beat rules written for this domain.
   location precision (it guesses places when the gazetteer finds none) until the
   postcode step gave the rules a place on almost every receipt.
 - **A fine-tuned transformer doesn't beat the rules with ~380 training receipts.**
-  DistilBERT reaches 0.884 macro F1 vs the rules' 0.966 on test, but it learns the
+  DistilBERT reaches 0.886 macro F1 vs the rules' 0.968 on test, but it learns the
   full address, which the rules don't extract. It is not used for search: it finds only
   4 of the system's 8 entity types and is hundreds of times slower.
 - **Same score on dev and held-out test (0.942 vs 0.942)** before the postcode step: the
@@ -383,7 +391,7 @@ enough to beat rules written for this domain.
 - **Location was the weakest field on test (recall 0.77)**: test receipts include towns
   missing from the gazetteer. Reading the town after the postcode, plus a postcode →
   town table, lifted it to recall 0.97 (F1 0.871 → 0.987; Tesseract 0.829 → 0.959).
-- **End to end, OCR is the bottleneck** (0.953 → 0.789 macro F1 on the same receipts
+- **End to end, OCR is the bottleneck** (0.959 → 0.795 macro F1 on the same receipts
   with Tesseract). Company names suffer most: they are usually *nearly* right
   (near-match recall ~0.8) but one wrong character fails exact match. Correcting
   names against a list of known merchants (now done: Tesseract company F1 0.489 →
