@@ -932,7 +932,10 @@ function closeSettings() {
 }
 $("#settings-btn").addEventListener("click", (e) => { e.stopPropagation(); $("#settings").hidden ? openSettings() : closeSettings(); });
 document.addEventListener("click", (e) => {
-  if (!$("#settings").hidden && !e.target.closest("#settings") && !e.target.closest("#settings-btn")) closeSettings();
+  // composedPath() is fixed at dispatch, so a click on a button that the settings handler
+  // has just re-rendered away (Clear all → confirm, Cancel) still counts as inside the popover.
+  const path = e.composedPath();
+  if (!$("#settings").hidden && !path.includes($("#settings")) && !path.includes($("#settings-btn"))) closeSettings();
 });
 $("#settings").addEventListener("click", async (e) => {
   const option = e.target.closest("[data-set] button");
