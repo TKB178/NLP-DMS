@@ -26,5 +26,5 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Hugging Face Space staging folder (deploy/huggingface/stage.py)
+# Local tools and build output (e.g. build/tools/cloudflared.exe for sharing Thermal)
 build/

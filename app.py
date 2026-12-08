@@ -30,7 +30,7 @@ MATCH_SCORE_HELP = {
     "fuzzy": "Fuzzy: edit-distance similarity of the spelling (RapidFuzz ratio, 0–1). "
              "Catches typos and OCR mistakes.",
     "similar": "Similar: cosine similarity of sentence embeddings (all-MiniLM-L6-v2), "
-               "compared only with entities of the same type.",
+               "compared with entities of the query's type when it can be told, otherwise with all.",
 }
 KEY_FIELDS = [("Merchant", "company"), ("Date", "date"), ("Total (RM)", "total"), ("Location", "location")]
 
@@ -126,7 +126,8 @@ with st.sidebar:
     ner_mode = st.radio(
         "NER mode", list(NER_MODE_NAMES), format_func=NER_MODE_NAMES.get,
         help="Which entity recogniser to run on new documents. Rules = regex + Malaysian place "
-             "gazetteer + merchant layout rule; spaCy = en_core_web_sm; Hybrid = both, rules win on overlap.",
+             "gazetteer + postcode → town + merchant layout rule; spaCy = en_core_web_sm; "
+             "Hybrid = both, rules win on overlap.",
     )
     dms.ocr_engine, dms.ner_mode = engine, ner_mode
 
@@ -513,7 +514,7 @@ with eval_tab:
         for col, r in zip(st.columns(len(overall)), overall.itertuples()):
             col.metric(f"{r.Variant} · {macro_label}", "—" if pd.isna(r[3]) else f"{r[3]:.3f}")
             if not pd.isna(r[4]):
-                col.caption(f"{r[4]:.1f} ms per receipt")
+                col.caption(f"{r[4]:.1f} ms per receipt for NER + fields")
 
         if not by_field.empty:
             order = list(overall["Variant"])

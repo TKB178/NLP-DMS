@@ -7,6 +7,12 @@ shown with the entity highlighted. When the query isn't in the database, the
 system returns documents with a *similar* entity instead (e.g. searching
 "Johor Bahru" returns receipts from "Kuala Lumpur").
 
+- **Live app:** <https://receipt-dms.streamlit.app> (the Streamlit UI, see [Public hosting](#public-hosting-streamlit-community-cloud))
+- **Report:** [Word](docs/BMDS2123%20NLP%20202609%20-%20Report.docx) ·
+  [PDF](docs/BMDS2123%20NLP%20202609%20-%20Report.pdf); the assignment
+  [specification](docs/BMDS2123%20NLP%20202609%20-%20Assignment%20Specifications.md) and
+  [rubric](docs/BMDS2123%20NLP%20202609%20-%20Assignment%20Rubric.md) are in `docs/` too.
+
 ## Quick start (Windows PowerShell)
 
 ```powershell
@@ -70,15 +76,17 @@ Keyboard: **Ctrl K** or **/** jumps to search, **Esc** closes panels.
 
 ### Public hosting (Streamlit Community Cloud)
 
-The Streamlit app deploys from this GitHub repo at [share.streamlit.io](https://share.streamlit.io):
-main file `app.py`, Python 3.12. `packages.txt` installs Tesseract, and the Linux-only lines
-in `requirements.txt` pull the CPU build of torch and the spaCy model. The sample receipts
-in `data/samples/` are committed so **Load sample receipts** works there. The DistilBERT
-comparison stays off (the model is not in git), and uploaded documents are lost when the
-app restarts. `deploy/huggingface/` holds an alternative Docker setup for a Hugging Face
-Space, which needs a PRO account.
+The Streamlit app runs at <https://receipt-dms.streamlit.app>. It deploys from this GitHub
+repo's `master` branch at [share.streamlit.io](https://share.streamlit.io), so every push to
+`master` redeploys it: main file `app.py`, Python 3.12. `packages.txt` installs Tesseract,
+and the Linux-only lines in `requirements.txt` pull the CPU build of torch and the spaCy
+model. The sample receipts in `data/samples/` are committed so **Load sample receipts**
+works there. The DistilBERT comparison stays off (the model is not in git), and uploaded
+documents are lost when the app restarts. Thermal is not hosted: it runs on your own computer.
 
 ## How it works
+
+![Figure 1 of the report: the methodology and system architecture](docs/Figure%201%20-%20Methodology%20Diagram.png)
 
 ```
  file ──► 1. extract text ──► 2. NER ──► 3. store ──► 4. search ──► 5. highlight
@@ -98,7 +106,7 @@ Space, which needs a PRO account.
 | 2b | `dms/fields.py` | Picks the receipt's key fields from its entities: merchant, date, grand total (handles "TOTAL AFTER ROUNDING", rounding adjustments, subtotal-only receipts, and ignores cash/change), location. Shown as a summary row in the UI. |
 | 2c | `dms/merchants.py` | **Merchant-name correction.** A merchant name OCR nearly got right ("… SDN BND") is replaced by the closest **known merchant** when they are ≥ 90 % similar (RapidFuzz, ignoring spacing, punctuation and case). Known merchants: `data/merchants.txt` (SROIE dev labels, `scripts/build_merchants.py`) plus every merchant name the user corrects in the app. The UI marks a corrected name "🔤 known merchant" and shows what OCR read; a sidebar toggle turns it off. See [Merchant-name correction](#merchant-name-correction). |
 | 3 | `dms/store.py` | SQLite tables: `documents`, `entities` (with character offsets), `entity_vectors` (one embedding per distinct entity). |
-| 4 | `dms/pipeline.py`, `dms/similar.py` | Search in three steps: **exact/contains** → **fuzzy** (RapidFuzz edit similarity ≥ 85) → **semantic** (all-MiniLM-L6-v2 cosine similarity, restricted to the query's entity type, keeping matches within 0.15 of the best). |
+| 4 | `dms/pipeline.py`, `dms/similar.py` | Search in three steps: **exact/contains** → **fuzzy** (RapidFuzz edit similarity ≥ 85) → **semantic** (all-MiniLM-L6-v2 cosine similarity, keeping matches within 0.15 of the best). The semantic step compares only entities of the query's type (the type filter, else the type NER guesses for the query), needs a score of at least 0.3 and always keeps the closest one; when the type can't be told it compares every entity and needs at least 0.5. |
 | 5 | `dms/highlight.py`, `app.py` | Streamlit UI: upload, search with optional entity-type filter, matched entities highlighted, all entities colour-coded, merchant/date/total/location summary per receipt. Sidebar picks the OCR engine (Tesseract/EasyOCR) and NER mode (hybrid/rules/spaCy), can re-run NER on stored text, and can show DistilBERT's fields alongside. Each result shows its match score and the raw extracted text (with how it was read); results, entities and key fields export to CSV. An **Evaluation** tab charts precision/recall/F1 from `results/` and lists the errors. |
 
 ### Entity types
@@ -413,24 +421,33 @@ enough to beat rules written for this domain.
 ## Project layout
 
 ```
-app.py                   Streamlit UI
-web_app.py, web/         Thermal, the second (web) UI: JSON API + HTML/CSS/JS page
-dms/                     the system (extract, ner, postcodes, fields, merchants, bert_ner, store, similar, pipeline, highlight, results, cli)
-scripts/make_samples.py  generates fictional sample receipts into data/samples/
-scripts/build_merchants.py  builds data/merchants.txt (known merchants) from SROIE dev labels
-scripts/build_postcodes.py  builds data/postcodes.csv (postcode -> town) from SROIE dev labels
-scripts/evaluate.py      SROIE evaluation
-scripts/tune_tesseract.py  Tesseract settings comparison on dev receipts
+app.py                          Streamlit UI (the hosted app)
+web_app.py, web/                Thermal, the second (web) UI: JSON API + HTML/CSS/JS page
+run_thermal.ps1                 sets up .venv on the first run, then starts Thermal
+dms/                            the system (extract, ner, postcodes, fields, merchants, bert_ner,
+                                store, similar, pipeline, highlight, results, cli)
+scripts/make_samples.py         generates fictional sample receipts into data/samples/
+scripts/build_merchants.py      builds data/merchants.txt (known merchants) from SROIE dev labels
+scripts/build_postcodes.py      builds data/postcodes.csv (postcode -> town) from SROIE dev labels
+scripts/evaluate.py             SROIE evaluation
+scripts/tune_tesseract.py       Tesseract settings comparison on dev receipts
 scripts/finetune_distilbert.py  fine-tunes DistilBERT on SROIE dev receipts
 scripts/evaluate_distilbert.py  DistilBERT vs rules on the test split
-models/distilbert-sroie/ the fine-tuned model (~255 MB, made by finetune_distilbert.py)
-tests/test_dms.py        unit + end-to-end tests
-tests/test_bert_ner.py   BIO labelling and windowing for DistilBERT
-tests/test_merchants.py  merchant-name correction
-tests/test_postcodes.py  postcode -> town
-tests/test_web_app.py    Thermal's JSON API
-results/                 evaluation outputs
-data/                    samples, uploads, SROIE, OCR cache, merchants.txt, postcodes.csv and the SQLite database
+tests/test_dms.py               unit + end-to-end tests
+tests/test_bert_ner.py          BIO labelling and windowing for DistilBERT
+tests/test_evaluate.py          scoring of the SROIE labels (scripts/evaluate.py)
+tests/test_merchants.py         merchant-name correction
+tests/test_postcodes.py         postcode -> town
+tests/test_web_app.py           Thermal's JSON API
+conftest.py, pytest.ini         pytest settings (run from the project root)
+results/                        evaluation outputs, read by both UIs' Evaluation pages
+data/                           in git: samples/, merchants.txt, postcodes.csv; local only: uploads,
+                                SROIE, OCR cache and the SQLite database
+models/distilbert-sroie/        the fine-tuned model (~255 MB, not in git, made by finetune_distilbert.py)
+docs/                           the report (Word, PDF), its Figure 1, the assignment specification and rubric
+requirements.txt, packages.txt  Python packages, and the Tesseract package Streamlit Cloud installs
+.streamlit/config.toml          Streamlit settings
+.claude/launch.json             dev-server configs for Claude Code's preview (Streamlit and Thermal)
 ```
 
 When zipping the source code for submission, leave out `.venv/`, `data/sroie/` and
