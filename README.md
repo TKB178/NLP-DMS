@@ -1,6 +1,6 @@
-# Receipt & Invoice DMS with Named Entity Recognition
+# Receipt and Invoice DMS with Named Entity Recognition
 
-BMDS2123 NLP assignment, option 2: a Document Management System that reads
+A Document Management System that reads
 receipts and invoices (images, PDFs, text), finds named entities in them,
 stores them in a database, and lets the user search by entity. Results are
 shown with the entity highlighted. When the query isn't in the database, the
@@ -9,7 +9,7 @@ system returns documents with a *similar* entity instead (e.g. searching
 
 - **Live app:** <https://receipt-dms.streamlit.app> (the Streamlit UI, see [Public hosting](#public-hosting-streamlit-community-cloud))
 - **Report:** [Word](docs/BMDS2123%20NLP%20202609%20-%20Report.docx) ·
-  [PDF](docs/BMDS2123%20NLP%20202609%20-%20Report.pdf); the assignment
+  [PDF](docs/BMDS2123%20NLP%20202609%20-%20Report.pdf); the 
   [specification](docs/BMDS2123%20NLP%20202609%20-%20Assignment%20Specifications.md) and
   [rubric](docs/BMDS2123%20NLP%20202609%20-%20Assignment%20Rubric.md) are in `docs/` too.
 
