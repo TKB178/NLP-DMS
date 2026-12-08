@@ -1,0 +1,11 @@
+#!/bin/sh
+# Runs the test suite before every push: pushing master redeploys the live app
+# (receipt-dms.streamlit.app). Takes about 2 minutes. Enable once per clone with:
+#   git config core.hooksPath .githooks
+# Skip in an emergency with: git push --no-verify
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ -x .venv/Scripts/python.exe ]; then PY=.venv/Scripts/python.exe
+elif [ -x .venv/bin/python ]; then PY=.venv/bin/python
+else PY=python; fi
+echo "pre-push: running the test suite (about 2 minutes)..."
+"$PY" -m pytest -q -x || { echo "pre-push: tests failed, push stopped."; exit 1; }
