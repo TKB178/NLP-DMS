@@ -444,7 +444,7 @@ results/                        evaluation outputs, read by both UIs' Evaluation
 data/                           in git: samples/, merchants.txt, postcodes.csv; local only: uploads,
                                 SROIE, OCR cache and the SQLite database
 models/distilbert-sroie/        the fine-tuned model (~255 MB, not in git, made by finetune_distilbert.py)
-docs/                           the report (Word, PDF), its Figure 1, the assignment specification and rubric
+docs/                           the report (Word, PDF), its Figure 1, the specification and rubric
 requirements.txt, packages.txt  Python packages, and the Tesseract package Streamlit Cloud installs
 .streamlit/config.toml          Streamlit settings
 .claude/launch.json             dev-server configs for Claude Code's preview (Streamlit and Thermal)
