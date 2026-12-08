@@ -15,6 +15,9 @@ data/*
 data.zip
 models/
 
+# Claude Code session worktrees (one per parallel session)
+.claude/worktrees/
+
 # Secrets and local settings
 .env
 .streamlit/secrets.toml

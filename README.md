@@ -433,12 +433,14 @@ scripts/evaluate.py             SROIE evaluation
 scripts/tune_tesseract.py       Tesseract settings comparison on dev receipts
 scripts/finetune_distilbert.py  fine-tunes DistilBERT on SROIE dev receipts
 scripts/evaluate_distilbert.py  DistilBERT vs rules on the test split
+scripts/render_report.ps1       renders the report to PDF and page images (needs Word)
 tests/test_dms.py               unit + end-to-end tests
 tests/test_bert_ner.py          BIO labelling and windowing for DistilBERT
 tests/test_evaluate.py          scoring of the SROIE labels (scripts/evaluate.py)
 tests/test_merchants.py         merchant-name correction
 tests/test_postcodes.py         postcode -> town
 tests/test_web_app.py           Thermal's JSON API
+tests/test_docs_match_results.py  the scores in this README and the report match results/
 conftest.py, pytest.ini         pytest settings (run from the project root)
 results/                        evaluation outputs, read by both UIs' Evaluation pages
 data/                           in git: samples/, merchants.txt, postcodes.csv; local only: uploads,
@@ -448,6 +450,8 @@ docs/                           the report (Word, PDF), its Figure 1, the specif
 requirements.txt, packages.txt  Python packages, and the Tesseract package Streamlit Cloud installs
 .streamlit/config.toml          Streamlit settings
 .claude/launch.json             dev-server configs for Claude Code's preview (Streamlit and Thermal)
+.githooks/pre-push              runs the tests before each push (git config core.hooksPath .githooks)
+AGENTS.md                       notes for coding agents working in this repo
 ```
 
 When zipping the source code for submission, leave out `.venv/`, `data/sroie/` and
